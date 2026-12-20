@@ -730,7 +730,1988 @@
 
   <script>
     // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzVNYOMOk-7lghDnlroZegkNRkxUr5reVjJ3RUPHgCg9NLEOknCYZ-35mkr_ibO5P_F/exec";
+    const GAS_URL = "<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLM Garage | Futuristic Auto Workshop POS &amp; ERP</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#06b6d4" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+    }
+    .font-cyber { font-family: 'Orbitron', sans-serif; }
+    .cyber-header {
+      background: linear-gradient(135deg, #090e1a 0%, #0f172a 55%, #083344 100%);
+      border-bottom: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 4px 30px rgba(6, 182, 212, 0.15);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(10px);
+    }
+    .neon-glow {
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+    }
+    .a4-sheet-preview {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #0f172a;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      box-sizing: border-box;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        background: white !important;
+        color: black !important;
+      }
+      @page { size: A4 portrait; margin: 10mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOGIN SCREEN (KOSONG SAAT AWAL DIBUKA) -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
+    <div class="glass-card max-w-md w-full p-8 rounded-2xl neon-glow text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 text-xs font-semibold mb-3">
+        SYSTEM AUTHORIZATION
+      </div>
+      <h1 class="font-cyber text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-wider">
+        KLM GARAGE
+      </h1>
+      <p class="text-slate-400 text-xs mt-1 mb-6">Workshop CRUD, FIFO Inventory &amp; Invoice System</p>
+
+      <form id="loginForm" autocomplete="off" class="space-y-4 text-left">
+        <div>
+          <label class="text-xs text-slate-300 font-semibold">Username</label>
+          <input type="text" id="loginUser" value="" placeholder="Masukkan username Anda" autocomplete="off" required
+            class="w-full mt-1 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-300 font-semibold">Password (6 Digit Angka)</label>
+          <input type="password" id="loginPass" value="" placeholder="••••••" maxlength="6" pattern="\d{6}" inputmode="numeric" autocomplete="new-password" required
+            class="w-full mt-1 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white tracking-widest focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <button type="submit" id="btnLoginSubmit"
+          class="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-slate-950 transition shadow-lg">
+          MASUK SISTEM
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-500 mt-6">@2026 by Wak Kaji. All Rights Reserved.</p>
+    </div>
+  </div>
+
+  <!-- FUTURISTIC HEADER -->
+  <header class="cyber-header sticky top-0 z-40 px-4 md:px-8 py-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-cyber font-extrabold text-xl shadow-lg">
+          KLM
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-cyber text-xl md:text-2xl font-extrabold tracking-wider text-white">
+              KLM <span class="text-cyan-400">GARAGE</span>
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+              PRO ERP v3.1
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Next-Gen Auto Service, FIFO Sparepart &amp; Digital Billing</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden sm:block">
+          <div id="userBadgeName" class="text-sm font-bold text-cyan-300">-</div>
+          <div id="userBadgeRole" class="text-[11px] text-slate-400">-</div>
+        </div>
+        <button onclick="refreshAllData()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-400">
+          ↻ Sync
+        </button>
+        <button onclick="logout()" class="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="max-w-7xl mx-auto mt-4 flex gap-2 overflow-x-auto pb-1 text-xs font-semibold">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold whitespace-nowrap">
+        📊 Dashboard &amp; Transaksi Hari Ini
+      </button>
+      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+        🛠️ Buat Estimasi / SPK / Invoice
+      </button>
+      <button onclick="switchTab('nopol')" id="nav-nopol" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+        🔍 Cek Riwayat Nopol
+      </button>
+      <button onclick="switchTab('stok')" id="nav-stok" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+        📦 Stok Sparepart (FIFO)
+      </button>
+      <button onclick="switchTab('rekap')" id="nav-rekap" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+        💰 Rekap Omzet, Laba Kotor &amp; Piutang
+      </button>
+      <button onclick="switchTab('mekanik')" id="nav-mekanik" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+        👨‍🔧 Daftar Mekanik
+      </button>
+      <button onclick="openProtectedUserTab()" id="nav-users" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-amber-300 border border-amber-500/30 hover:bg-slate-700 whitespace-nowrap">
+        🔐 Kelola User &amp; PIN
+      </button>
+    </nav>
+  </header>
+
+  <!-- LOADING BAR -->
+  <div id="loadingBar" class="hidden bg-cyan-500/20 border-b border-cyan-500/40 text-cyan-300 text-xs text-center py-1.5 font-semibold">
+    ⏳ Memproses data ke server Google Sheets &amp; Drive...
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- TAB 1: DASHBOARD & TRANSAKSI HARI INI -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-card p-4 rounded-xl">
+          <div class="text-xs text-slate-400">Omzet Hari Ini</div>
+          <div id="statOmzetHarian" class="text-lg font-bold text-cyan-400 mt-1">Rp 0</div>
+        </div>
+        <div class="glass-card p-4 rounded-xl">
+          <div class="text-xs text-slate-400">Omzet Bulan Berjalan</div>
+          <div id="statOmzetBulan" class="text-lg font-bold text-emerald-400 mt-1">Rp 0</div>
+        </div>
+        <div class="glass-card p-4 rounded-xl">
+          <div class="text-xs text-slate-400">Laba Kotor Bulan Ini</div>
+          <div id="statLabaBulan" class="text-lg font-bold text-sky-400 mt-1">Rp 0</div>
+        </div>
+        <div class="glass-card p-4 rounded-xl">
+          <div class="text-xs text-slate-400">Total Piutang Aktif</div>
+          <div id="statPiutang" class="text-lg font-bold text-rose-400 mt-1">Rp 0</div>
+        </div>
+        <div class="glass-card p-4 rounded-xl">
+          <div class="text-xs text-slate-400">Stok Menipis (&lt; 5)</div>
+          <div id="statLowStock" class="text-lg font-bold text-amber-400 mt-1">0 Item</div>
+        </div>
+      </div>
+
+      <!-- TABEL TRANSAKSI SELESAI HARI INI -->
+      <div class="glass-card p-5 rounded-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Transaksi Selesai Hari Ini (<span id="lblTodayDate"></span>)</h2>
+            <p class="text-xs text-slate-400">Centang maksimal 5 transaksi untuk penghapusan dengan otorisasi Manager (Stok FIFO otomatis kembali).</p>
+          </div>
+          <button onclick="openDeleteTrxModal()" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+            🗑️ Hapus &amp; Restock FIFO (Maks 5)
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+              <tr>
+                <th class="p-3"><input type="checkbox" disabled /></th>
+                <th class="p-3">No. Invoice</th>
+                <th class="p-3">Pelanggan &amp; Nopol</th>
+                <th class="p-3">Mekanik</th>
+                <th class="p-3 text-right">Grand Total</th>
+                <th class="p-3">Pembayaran</th>
+                <th class="p-3">Status Piutang</th>
+                <th class="p-3">Preview, Cetak &amp; WA</th>
+              </tr>
+            </thead>
+            <tbody id="tblTodayBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DAFTAR ESTIMASI / SPK AKTIF -->
+      <div class="glass-card p-5 rounded-xl">
+        <h2 class="text-base font-bold text-amber-400 mb-3">Daftar Estimasi / SPK Menunggu Konversi ke Invoice</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+              <tr>
+                <th class="p-3">No. SPK</th>
+                <th class="p-3">Tanggal</th>
+                <th class="p-3">Pelanggan</th>
+                <th class="p-3">Kendaraan &amp; Nopol</th>
+                <th class="p-3 text-right">Estimasi Total</th>
+                <th class="p-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tblSpkBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM ESTIMASI / SPK -> INVOICE -->
+    <section id="tab-pos" class="tab-section hidden space-y-6">
+      <div class="glass-card p-6 rounded-xl space-y-5">
+        <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-cyan-400" id="formPosTitle">Buat Estimasi / SPK Baru</h2>
+            <p class="text-xs text-slate-400">Lengkapi data wajib pelanggan &amp; kendaraan sebelum menyimpan atau mencetak invoice.</p>
+          </div>
+          <button onclick="resetPosForm()" class="px-3 py-1.5 rounded bg-slate-800 text-xs text-slate-300 hover:bg-slate-700">
+            + Reset Form
+          </button>
+        </div>
+
+        <input type="hidden" id="existingSpkNo" value="" />
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          <div>
+            <label class="font-semibold text-slate-300">Tahap Transaksi *</label>
+            <select id="posTahap" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+              <option value="ESTIMASI/SPK">1. Estimasi / SPK (Belum Potong Stok)</option>
+              <option value="INVOICE">2. Invoice Final (Potong Stok FIFO &amp; Arsip PDF)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">Nama Pelanggan *</label>
+            <input type="text" id="posNama" placeholder="Nama lengkap pelanggan" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">No. WhatsApp *</label>
+            <input type="text" id="posWa" placeholder="0812xxxx" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">Nomor Polisi *</label>
+            <input type="text" id="posNopol" placeholder="L 1234 AB" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white uppercase font-bold" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">Merek / Tipe Mobil *</label>
+            <input type="text" id="posMerek" placeholder="Toyota Avanza G" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">Tahun Mobil *</label>
+            <input type="number" id="posTahun" placeholder="2022" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">Kilometer (Odometer) *</label>
+            <input type="number" id="posKm" placeholder="45000" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-300">Nama Mekanik *</label>
+            <select id="posMekanik" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white"></select>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
+          <h3 class="text-xs font-bold text-cyan-300 uppercase">Tambah Jasa Servis / Sparepart</h3>
+          <div class="grid grid-cols-1 md:grid-cols-6 gap-2 text-xs">
+            <select id="itemTipe" onchange="handleItemTipeChange()" class="p-2 rounded bg-slate-950 border border-slate-700 text-white">
+              <option value="Sparepart">Sparepart (Stok FIFO)</option>
+              <option value="Jasa">Jasa Servis</option>
+            </select>
+            <select id="itemSelectStok" onchange="fillFromStokSelect()" class="md:col-span-2 p-2 rounded bg-slate-950 border border-slate-700 text-white">
+              <option value="">-- Pilih Sparepart dari Stok --</option>
+            </select>
+            <input type="text" id="itemNamaManual" placeholder="Nama Jasa / Item" class="hidden md:col-span-2 p-2 rounded bg-slate-950 border border-slate-700 text-white" />
+            <input type="number" id="itemQty" value="1" min="1" placeholder="Qty" class="p-2 rounded bg-slate-950 border border-slate-700 text-white" />
+            <input type="number" id="itemHarga" placeholder="Harga Satuan" class="p-2 rounded bg-slate-950 border border-slate-700 text-white" />
+            <button type="button" onclick="addCartItem()" class="py-2 px-3 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">
+              + Tambah
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs mt-2">
+              <thead class="bg-slate-950 text-slate-400">
+                <tr>
+                  <th class="p-2">Tipe</th>
+                  <th class="p-2">Kode</th>
+                  <th class="p-2">Nama Item / Jasa</th>
+                  <th class="p-2 text-center">Qty</th>
+                  <th class="p-2 text-right">Harga</th>
+                  <th class="p-2 text-right">Subtotal</th>
+                  <th class="p-2">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="cartBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
+          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-cyan-300 uppercase">Diskon &amp; Pajak (PPN)</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-slate-400">Tipe Diskon</label>
+                <select id="diskonTipe" onchange="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700">
+                  <option value="Nominal">Nominal (Rp)</option>
+                  <option value="Persen">Persen (%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-slate-400">Nilai Diskon</label>
+                <input type="number" id="diskonNilai" value="0" min="0" oninput="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700" />
+              </div>
+              <div>
+                <label class="text-slate-400">PPN (%)</label>
+                <input type="number" id="ppnPersen" value="11" min="0" oninput="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700" />
+              </div>
+            </div>
+            <p class="text-[11px] text-amber-400">* Jika Nilai Diskon &gt; 0, sistem akan meminta PIN Manager (6 digit) saat proses simpan.</p>
+          </div>
+
+          <div id="paymentBox" class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-cyan-300 uppercase">Pembayaran &amp; Dukungan DP / Tempo</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-slate-400">Metode Pembayaran</label>
+                <select id="metodeBayar" onchange="handlePaymentMethodChange()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700">
+                  <option value="Tunai">Tunai</option>
+                  <option value="Non Tunai (QRIS/Transfer)">Non Tunai (QRIS / Transfer)</option>
+                  <option value="Pembayaran Gabungan">Pembayaran Gabungan (Tunai + Non Tunai)</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button type="button" id="btnUangPas" onclick="setUangPas()"
+                  class="w-full py-2 px-3 rounded bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-bold">
+                  💵 Uang Pas
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-slate-400">Nominal Tunai (Rp)</label>
+                <input type="number" id="nominalTunai" value="0" min="0" oninput="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700" />
+              </div>
+              <div>
+                <label class="text-slate-400">Nominal Non Tunai (Rp)</label>
+                <input type="number" id="nominalNonTunai" value="0" min="0" disabled oninput="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-40" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 p-4 rounded-xl border border-cyan-500/30 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1 text-xs">
+            <div>Subtotal: <strong id="lblSubtotal">Rp 0</strong> | Diskon: <strong id="lblDiskon" class="text-rose-400">Rp 0</strong> | PPN: <strong id="lblPpn">Rp 0</strong></div>
+            <div class="text-lg font-bold text-cyan-400">GRAND TOTAL: <span id="lblGrandTotal">Rp 0</span></div>
+            <div>
+              Uang Diterima: <strong id="lblTotalDibayar" class="text-emerald-400">Rp 0</strong>
+              | Kembalian: <strong id="lblKembalian" class="text-sky-400">Rp 0</strong>
+              | Sisa Piutang: <strong id="lblSisaPiutang" class="text-amber-400">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="previewDraftFromForm()"
+              class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-xs">
+              👁️ Preview Invoice
+            </button>
+            <button type="button" id="btnSaveAndPrint" onclick="submitTransaction('SAVE_AND_PRINT')"
+              class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-lg">
+              💾 Simpan &amp; Cetak
+            </button>
+            <button type="button" id="btnPrintOnly" onclick="submitTransaction('PRINT_ONLY')"
+              class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-lg">
+              🖨️ Cetak Saja (2 Lembar - PIN Manager)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENCARIAN CEPAT NOMOR POLISI -->
+    <section id="tab-nopol" class="tab-section hidden space-y-4">
+      <div class="glass-card p-6 rounded-xl">
+        <h2 class="text-base font-bold text-cyan-400 mb-2">Pencarian Cepat Riwayat Servis &amp; Sparepart Berdasarkan Nomor Polisi</h2>
+        <div class="flex gap-2 max-w-lg">
+          <input type="text" id="searchNopolInput" placeholder="Masukkan Nomor Polisi (contoh: L 1234 AB)" class="flex-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white uppercase text-xs" />
+          <button onclick="searchHistoryNopol()" class="px-5 py-2.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">
+            Cari Riwayat
+          </button>
+        </div>
+        <div id="nopolResultContainer" class="mt-6 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STOK SPAREPART & FIFO -->
+    <section id="tab-stok" class="tab-section hidden space-y-6">
+      <div class="glass-card p-5 rounded-xl">
+        <h2 class="text-base font-bold text-cyan-400 mb-3">Input Stok Masuk Baru (Batch Timestamp FIFO)</h2>
+        <form id="formAddStok" class="grid grid-cols-1 md:grid-cols-6 gap-3 text-xs">
+          <input type="text" id="stkKode" placeholder="Kode Item (cth: OLI-01)" required class="p-2.5 rounded bg-slate-900 border border-slate-700 uppercase" />
+          <input type="text" id="stkNama" placeholder="Nama Sparepart" required class="p-2.5 rounded bg-slate-900 border border-slate-700" />
+          <input type="number" id="stkQty" placeholder="Qty Masuk" min="1" required class="p-2.5 rounded bg-slate-900 border border-slate-700" />
+          <input type="number" id="stkBeli" placeholder="Harga Beli (Modal)" min="0" required class="p-2.5 rounded bg-slate-900 border border-slate-700" />
+          <input type="number" id="stkJual" placeholder="Harga Jual" min="0" required class="p-2.5 rounded bg-slate-900 border border-slate-700" />
+          <button type="submit" class="py-2.5 px-4 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+            + Tambah Batch
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card p-5 rounded-xl">
+        <h2 class="text-base font-bold text-white mb-3">Ringkasan Total Stok Tersedia (Peringatan &lt; 5 Unit)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="p-3">Kode Item</th>
+                <th class="p-3">Nama Sparepart</th>
+                <th class="p-3 text-center">Total Sisa Stok</th>
+                <th class="p-3 text-right">Harga Jual</th>
+                <th class="p-3">Status Stok</th>
+              </tr>
+            </thead>
+            <tbody id="tblStokSummaryBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 rounded-xl">
+        <h2 class="text-base font-bold text-white mb-3">Antrean Batch Stok Timestamp (Urutan Pemotongan FIFO)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="p-3">Batch ID</th>
+                <th class="p-3">Waktu Masuk (Timestamp)</th>
+                <th class="p-3">Kode</th>
+                <th class="p-3">Nama Sparepart</th>
+                <th class="p-3 text-center">Masuk</th>
+                <th class="p-3 text-center">Sisa</th>
+                <th class="p-3 text-right">Harga Beli</th>
+                <th class="p-3 text-right">Harga Jual</th>
+                <th class="p-3">Aksi (Manager)</th>
+              </tr>
+            </thead>
+            <tbody id="tblBatchBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REKAP OMZET, LABA KOTOR & PIUTANG -->
+    <section id="tab-rekap" class="tab-section hidden space-y-6">
+      <div class="glass-card p-5 rounded-xl space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-base font-bold text-cyan-400">Laporan Laba Kotor (COGS / HPP FIFO) &amp; Filter Tanggal</h2>
+            <p class="text-xs text-slate-400">Hitung omzet bersih, modal sparepart FIFO terjual (HPP), dan margin laba kotor pada rentang tanggal pilihan.</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-2 text-xs">
+            <div>
+              <label class="text-slate-400 block mb-1">Dari Tanggal</label>
+              <input type="date" id="filterDateStart" onchange="renderFilteredReport()" class="p-2 rounded bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Sampai Tanggal</label>
+              <input type="date" id="filterDateEnd" onchange="renderFilteredReport()" class="p-2 rounded bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <button onclick="resetDateFilter()" class="px-3 py-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">
+              Bulan Ini
+            </button>
+            <button onclick="exportFilteredReportCsv()" class="px-3 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+              📥 Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800">
+            <div class="text-slate-400">Total Omzet (Inc. PPN)</div>
+            <div id="repFilterOmzet" class="text-base font-bold text-cyan-400 mt-1">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800">
+            <div class="text-slate-400">Total Modal Sparepart (HPP FIFO)</div>
+            <div id="repFilterHpp" class="text-base font-bold text-amber-400 mt-1">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800">
+            <div class="text-slate-400">Laba Kotor (Gross Profit)</div>
+            <div id="repFilterLaba" class="text-base font-bold text-emerald-400 mt-1">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800">
+            <div class="text-slate-400">Margin Laba Kotor</div>
+            <div id="repFilterMargin" class="text-base font-bold text-sky-400 mt-1">0%</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300 sticky top-0">
+              <tr>
+                <th class="p-2.5">Tanggal</th>
+                <th class="p-2.5">No. Invoice</th>
+                <th class="p-2.5">Pelanggan / Nopol</th>
+                <th class="p-2.5 text-right">Omzet (Net)</th>
+                <th class="p-2.5 text-right">HPP (Modal FIFO)</th>
+                <th class="p-2.5 text-right">Laba Kotor</th>
+              </tr>
+            </thead>
+            <tbody id="tblFilterDetailBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 rounded-xl">
+        <h2 class="text-base font-bold text-cyan-400 mb-3">Rekap Omzet &amp; Laba Kotor Bulanan</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="p-3">Bulan (YYYY-MM)</th>
+                <th class="p-3 text-center">Jumlah Invoice</th>
+                <th class="p-3 text-right">Total Omzet</th>
+                <th class="p-3 text-right">Total HPP (FIFO)</th>
+                <th class="p-3 text-right">Laba Kotor</th>
+                <th class="p-3 text-right">Total Terbayar</th>
+                <th class="p-3 text-right">Sisa Piutang</th>
+              </tr>
+            </thead>
+            <tbody id="tblRekapBulananBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 rounded-xl">
+        <h2 class="text-base font-bold text-rose-400 mb-3">Daftar Transaksi Piutang &amp; Pelunasan</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="p-3">No. Invoice</th>
+                <th class="p-3">Tanggal</th>
+                <th class="p-3">Pelanggan &amp; Nopol</th>
+                <th class="p-3 text-right">Grand Total</th>
+                <th class="p-3 text-right">Sudah Dibayar</th>
+                <th class="p-3 text-right">Sisa Piutang</th>
+                <th class="p-3">Keterangan Status</th>
+                <th class="p-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tblPiutangBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MANAJEMEN MEKANIK -->
+    <section id="tab-mekanik" class="tab-section hidden space-y-6">
+      <div class="glass-card p-5 rounded-xl max-w-2xl">
+        <h2 class="text-base font-bold text-cyan-400 mb-3">Tambah / Hapus Daftar Mekanik (Otorisasi Manager)</h2>
+        <div class="flex flex-wrap gap-2 mb-4 text-xs">
+          <input type="text" id="newMekNama" placeholder="Nama Mekanik" class="flex-1 p-2.5 rounded bg-slate-900 border border-slate-700" />
+          <input type="text" id="newMekSpesialis" placeholder="Spesialisasi (Mesin/AC/dll)" class="flex-1 p-2.5 rounded bg-slate-900 border border-slate-700" />
+          <button onclick="handleAddMekanik()" class="px-4 py-2.5 rounded bg-cyan-500 text-slate-950 font-bold">
+            + Tambah Mekanik
+          </button>
+        </div>
+
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900 text-slate-300">
+            <tr>
+              <th class="p-3">ID</th>
+              <th class="p-3">Nama Mekanik</th>
+              <th class="p-3">Spesialisasi</th>
+              <th class="p-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tblMekanikBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 7: KELOLA USER & GANTI PIN (TERPROTEKSI OTORISASI MANAGER) -->
+    <section id="tab-users" class="tab-section hidden space-y-6">
+      <div class="glass-card p-5 rounded-xl border border-amber-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-amber-400">🔐 Manajemen Akun User &amp; Ganti PIN 6 Digit</h2>
+            <p class="text-xs text-slate-400">Area khusus Manager terotorisasi. Kelola hak akses kasir/manager dan perbarui PIN keamanan.</p>
+          </div>
+          <button onclick="lockAndExitUserTab()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold">
+            🔒 Kunci &amp; Tutup Menu User
+          </button>
+        </div>
+
+        <!-- FORM TAMBAH USER BARU -->
+        <form id="formAddUser" autocomplete="off" class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs mb-6 bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+          <input type="text" id="usrNewUsername" placeholder="Username baru (tanpa spasi)" autocomplete="off" required
+            class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white lowercase" />
+          <input type="password" id="usrNewPin" placeholder="PIN 6 Digit Angka" maxlength="6" pattern="\d{6}" inputmode="numeric" autocomplete="new-password" required
+            class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white tracking-widest" />
+          <input type="text" id="usrNewNama" placeholder="Nama Lengkap Staf" autocomplete="off" required
+            class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white" />
+          <select id="usrNewJabatan" class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white">
+            <option value="Kasir">Kasir / Admin</option>
+            <option value="Manager">Manager</option>
+          </select>
+          <button type="submit" class="py-2.5 px-4 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+            + Tambah User
+          </button>
+        </form>
+
+        <!-- TABEL DAFTAR USER -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+              <tr>
+                <th class="p-3">Username</th>
+                <th class="p-3">Nama Lengkap</th>
+                <th class="p-3">Jabatan</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Aksi Pengelolaan</th>
+              </tr>
+            </thead>
+            <tbody id="tblUsersBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PRINT PREVIEW A4 PORTRAIT INTERAKTIF -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95">
+    <div class="bg-slate-900 border-b border-cyan-500/30 px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 text-xs font-bold border border-cyan-500/30">
+          PRINT PREVIEW A4 PORTRAIT
+        </span>
+        <span id="previewModalTitle" class="text-xs md:text-sm font-bold text-white">-</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="previewCopyMode" onchange="togglePreviewCopyMode()" class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-white">
+          <option value="1">1 Lembar (Pelanggan)</option>
+          <option value="2">2 Lembar (Pelanggan + Arsip Bengkel)</option>
+        </select>
+
+        <button type="button" onclick="executePrintFromPreview()"
+          class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold shadow">
+          🖨️ Cetak Sekarang
+        </button>
+
+        <a id="btnPreviewDrivePdf" href="#" target="_blank"
+          class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-semibold">
+          📄 Buka PDF Drive
+        </a>
+
+        <button type="button" id="btnPreviewWa" onclick="sendPreviewInvoiceWa()"
+          class="px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold">
+          📲 Kirim WA
+        </button>
+
+        <button type="button" onclick="closePreviewModal()"
+          class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">
+          ✕ Tutup
+        </button>
+      </div>
+    </div>
+
+    <div id="previewScrollContainer" class="flex-1 overflow-auto p-4 md:p-8 bg-slate-900/80">
+      <div id="previewPaperWrapper"></div>
+    </div>
+  </div>
+
+  <!-- MODAL OTORISASI MANAGER (6 DIGIT PIN - KOSONG DEFAULT) -->
+  <div id="managerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="glass-card max-w-sm w-full p-6 rounded-2xl border border-amber-500/40">
+      <h3 class="text-base font-bold text-amber-400">🔐 Otorisasi Manager Diperlukan</h3>
+      <p id="managerModalDesc" class="text-xs text-slate-300 mt-1 mb-4">Masukkan Username &amp; PIN 6 digit Manager untuk melanjutkan tindakan ini.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400">Username Manager</label>
+          <input type="text" id="mgrAuthUser" value="" placeholder="Username Manager" autocomplete="off"
+            class="w-full mt-1 p-2.5 rounded bg-slate-900 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="text-slate-400">PIN Manager (6 Digit Angka)</label>
+          <input type="password" id="mgrAuthPin" value="" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="new-password"
+            class="w-full mt-1 p-2.5 rounded bg-slate-900 border border-slate-700 text-white tracking-widest" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeManagerModal()" class="px-4 py-2 rounded bg-slate-800 text-slate-300">Batal</button>
+          <button onclick="confirmManagerAuth()" class="px-4 py-2 rounded bg-amber-500 text-slate-950 font-bold">Approve</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA CETAK A4 PORTRAIT LOKAL -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 py-4 px-6 text-center text-xs text-slate-400 mt-10">
+    @2026 by Wak Kaji. All Rights Reserved.
+  </footer>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const GAS_URL = "MASUKKAN_URL_WEB_APP_GAS_ANDA_DISINI";
+
+    let currentUser = null;
+    let appState = { todayStr: "", mekanik: [], batches: [], stokSummary: [], transaksi: [], recap: {} };
+    let cartItems = [];
+    let pendingManagerCallback = null;
+    let activePreviewInvoice = null;
+    let isSubmitting = false;
+
+    // Sesi otorisasi aktif khusus untuk tab Kelola User & PIN
+    let userTabManagerAuth = null;
+    let cachedUsersList = [];
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const rp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function findTrxByNo(noTrx) {
+      return (appState.transaksi || []).find(t => String(t.noTransaksi) === String(noTrx));
+    }
+
+    async function callApi(payload) {
+      document.getElementById("loadingBar").classList.remove("hidden");
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Respons server Google Apps Script tidak valid (pastikan deployment Web App diatur ke 'Anyone').");
+        }
+        if (!json.success) throw new Error(json.error || "Terjadi kesalahan server");
+        return json.data;
+      } finally {
+        document.getElementById("loadingBar").classList.add("hidden");
+      }
+    }
+
+    /* ==================== MENU KELOLA USER & GANTI PIN (PROTEKSI MANAGER) ==================== */
+    function openProtectedUserTab() {
+      requestManagerApproval("Verifikasi akun & PIN 6 digit Manager untuk membuka menu Kelola User & Ganti PIN:", async (auth) => {
+        try {
+          const users = await callApi({ action: "getUsers", auth });
+          userTabManagerAuth = auth;
+          cachedUsersList = users;
+          renderUsersTable();
+          switchTab("users");
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    function lockAndExitUserTab() {
+      userTabManagerAuth = null;
+      cachedUsersList = [];
+      document.getElementById("tblUsersBody").innerHTML = "";
+      switchTab("dashboard");
+    }
+
+    function renderUsersTable() {
+      document.getElementById("tblUsersBody").innerHTML = cachedUsersList.map(u => {
+        const safeUser = escapeHtml(u.username);
+        const isAktif = u.status === "Aktif";
+        return `
+          <tr class="hover:bg-slate-900/60">
+            <td class="p-3 font-bold text-cyan-300">${safeUser}</td>
+            <td class="p-3">${escapeHtml(u.namaLengkap)}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.jabatan === 'Manager' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-300'}">
+                ${escapeHtml(u.jabatan)}
+              </span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isAktif ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${escapeHtml(u.status)}
+              </span>
+            </td>
+            <td class="p-3 flex flex-wrap gap-1.5">
+              <button data-user="${safeUser}" onclick="handleChangeUserPin(this.dataset.user)"
+                class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">
+                🔑 Ganti PIN
+              </button>
+              <button data-user="${safeUser}" onclick="handleToggleUserStatus(this.dataset.user)"
+                class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">
+                ${isAktif ? "Nonaktifkan" : "Aktifkan"}
+              </button>
+              <button data-user="${safeUser}" onclick="handleDeleteUser(this.dataset.user)"
+                class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold">
+                🗑️ Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("formAddUser").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir. Buka ulang menu Kelola User.");
+      const username = document.getElementById("usrNewUsername").value.trim().toLowerCase();
+      const password = document.getElementById("usrNewPin").value.trim();
+      const namaLengkap = document.getElementById("usrNewNama").value.trim();
+      const jabatan = document.getElementById("usrNewJabatan").value;
+
+      if (!/^\d{6}$/.test(password)) {
+        return alert("PIN wajib berupa 6 digit angka!");
+      }
+
+      try {
+        cachedUsersList = await callApi({
+          action: "addUser",
+          data: { username, password, namaLengkap, jabatan },
+          auth: userTabManagerAuth
+        });
+        e.target.reset();
+        renderUsersTable();
+        alert(`User '${username}' (${jabatan}) berhasil ditambahkan!`);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    async function handleChangeUserPin(targetUsername) {
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir.");
+      const newPin = prompt(`Masukkan PIN baru (6 digit angka) untuk user '${targetUsername}':`);
+      if (newPin === null) return;
+      if (!/^\d{6}$/.test(newPin.trim())) {
+        return alert("Gagal: PIN harus berupa 6 digit angka!");
+      }
+      try {
+        cachedUsersList = await callApi({
+          action: "updateUserPin",
+          targetUsername,
+          newPin: newPin.trim(),
+          auth: userTabManagerAuth
+        });
+        // Jika Manager mengubah PIN-nya sendiri saat ini, perbarui auth in-memory
+        if (userTabManagerAuth.managerUser.toLowerCase() === targetUsername.toLowerCase()) {
+          userTabManagerAuth.managerPin = newPin.trim();
+        }
+        renderUsersTable();
+        alert(`PIN untuk user '${targetUsername}' berhasil diperbarui!`);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function handleToggleUserStatus(targetUsername) {
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir.");
+      try {
+        cachedUsersList = await callApi({
+          action: "toggleUserStatus",
+          targetUsername,
+          auth: userTabManagerAuth
+        });
+        renderUsersTable();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function handleDeleteUser(targetUsername) {
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir.");
+      if (!confirm(`Yakin ingin menghapus permanen user '${targetUsername}'?`)) return;
+      try {
+        cachedUsersList = await callApi({
+          action: "deleteUser",
+          targetUsername,
+          auth: userTabManagerAuth
+        });
+        renderUsersTable();
+        alert(`User '${targetUsername}' berhasil dihapus.`);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    /* ==================== PRINT PREVIEW & GENERATOR HTML A4 ==================== */
+    function buildInvoiceA4Html(inv, twoPages) {
+      const docTitle = inv.tahap === "ESTIMASI/SPK" ? "ESTIMASI / SPK" : "INVOICE SERVIS";
+      const kembalian = Number(inv.kembalian || Math.max(0, ((Number(inv.nominalTunai) || 0) + (Number(inv.nominalNonTunai) || 0)) - (Number(inv.grandTotal) || 0)));
+
+      const renderSheet = (copyLabel) => `
+        <div style="padding: 15mm; font-family: Arial, Helvetica, sans-serif; color: #0f172a; page-break-after: ${twoPages ? 'always' : 'auto'};">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;">
+            <div>
+              <h1 style="margin:0; font-size:24px; letter-spacing:1px; color:#0f172a;">KLM GARAGE</h1>
+              <p style="margin:3px 0 0 0; font-size:11px; color:#475569;">Auto Repair, Maintenance &amp; Sparepart Specialist</p>
+            </div>
+            <div style="text-align:right; font-size:11px;">
+              <strong style="font-size:16px; color:#0284c7;">${escapeHtml(docTitle)}</strong><br/>
+              <strong>${escapeHtml(inv.noTransaksi)}</strong><br/>
+              <span style="color:#64748b;">Tanggal: ${escapeHtml(inv.tanggal)} ${escapeHtml(inv.jam || "")} | ${escapeHtml(copyLabel)}</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:14px; background:#f8fafc; padding:10px 12px; border:1px solid #e2e8f0; border-radius:6px;">
+            <div style="line-height:1.6;">
+              <strong>DATA PELANGGAN:</strong><br/>
+              Nama: ${escapeHtml(inv.namaPelanggan)}<br/>
+              No. WA: ${escapeHtml(inv.noWa)}<br/>
+              Mekanik: ${escapeHtml(inv.namaMekanik)}
+            </div>
+            <div style="text-align:right; line-height:1.6;">
+              <strong>DATA KENDARAAN:</strong><br/>
+              No. Polisi: <strong>${escapeHtml(inv.nomorPolisi)}</strong><br/>
+              Merek/Tipe: ${escapeHtml(inv.merekTipe)} (${escapeHtml(inv.tahunMobil)})<br/>
+              Odometer: ${Number(inv.kilometer || 0).toLocaleString("id-ID")} KM
+            </div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:16px;">
+            <thead>
+              <tr style="background:#0f172a; color:#ffffff;">
+                <th style="padding:7px; text-align:left; width:30px;">No</th>
+                <th style="padding:7px; text-align:left; width:75px;">Tipe</th>
+                <th style="padding:7px; text-align:left;">Deskripsi Jasa / Sparepart</th>
+                <th style="padding:7px; text-align:center; width:45px;">Qty</th>
+                <th style="padding:7px; text-align:right; width:100px;">Harga</th>
+                <th style="padding:7px; text-align:right; width:110px;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(inv.items || []).map((it, idx) => `
+                <tr style="border-bottom:1px solid #cbd5e1;">
+                  <td style="padding:6px;">${idx + 1}</td>
+                  <td style="padding:6px;">${escapeHtml(it.tipe)}</td>
+                  <td style="padding:6px;">${escapeHtml(it.namaItem)}</td>
+                  <td style="padding:6px; text-align:center;">${Number(it.qty)}</td>
+                  <td style="padding:6px; text-align:right;">${rp(it.harga)}</td>
+                  <td style="padding:6px; text-align:right;">${rp(it.subtotal)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; font-size:11px; gap:16px;">
+            <div style="width:55%; border:1px solid #cbd5e1; padding:10px; border-radius:6px; line-height:1.6;">
+              <strong>STATUS PEMBAYARAN: ${escapeHtml(String(inv.statusPiutang || "Lunas").toUpperCase())}</strong><br/>
+              Metode Bayar: ${escapeHtml(inv.metodeBayar || "-")}<br/>
+              Tunai: ${rp(inv.nominalTunai)} | Non-Tunai: ${rp(inv.nominalNonTunai)}<br/>
+              Total Dibayar: <strong>${rp(inv.totalDibayar)}</strong><br/>
+              ${kembalian > 0 ? `Kembalian: <strong style="color:#059669;">${rp(kembalian)}</strong><br/>` : ""}
+              Sisa Piutang / Tempo: <strong style="color:#dc2626;">${rp(inv.sisaPiutang)}</strong>
+            </div>
+            <div style="width:42%; line-height:1.8;">
+              <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>${rp(inv.subtotal)}</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>Diskon Total:</span><span>- ${rp(inv.diskonNominal)}</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>Pajak (PPN ${Number(inv.ppnPersen || 0)}%):</span><span>${rp(inv.ppnNominal)}</span></div>
+              <div style="display:flex; justify-content:space-between; border-top:2px solid #0f172a; margin-top:4px; padding-top:4px; font-weight:bold; font-size:13px;">
+                <span>GRAND TOTAL:</span><span>${rp(inv.grandTotal)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:45px; font-size:11px; text-align:center;">
+            <div style="width:30%;">Hormat Kami,<br/><br/><br/><br/>( ${escapeHtml(inv.kasir || currentUser?.username || "Admin KLM Garage")} )</div>
+            <div style="width:30%;">Mekanik,<br/><br/><br/><br/>( ${escapeHtml(inv.namaMekanik)} )</div>
+            <div style="width:30%;">Pelanggan,<br/><br/><br/><br/>( ${escapeHtml(inv.namaPelanggan)} )</div>
+          </div>
+
+          <div style="margin-top:28px; text-align:center; font-size:9px; color:#64748b; border-top:1px dashed #cbd5e1; padding-top:8px;">
+            @2026 by Wak Kaji. All Rights Reserved. | KLM Garage Management System
+          </div>
+        </div>
+      `;
+
+      return {
+        sheet1: renderSheet("LEMBAR 1 - PELANGGAN"),
+        sheet2: renderSheet("LEMBAR 2 - ARSIP BENGKEL")
+      };
+    }
+
+    function openPrintPreviewByNo(noTrx, twoPages = false) {
+      const inv = findTrxByNo(noTrx);
+      if (!inv) return alert("Data transaksi tidak ditemukan.");
+      openPrintPreview(inv, twoPages);
+    }
+
+    function openPrintPreview(inv, twoPages = false) {
+      activePreviewInvoice = inv;
+      document.getElementById("previewCopyMode").value = twoPages ? "2" : "1";
+      document.getElementById("previewModalTitle").textContent = `${inv.noTransaksi} — ${inv.nomorPolisi} (${inv.namaPelanggan})`;
+
+      const driveBtn = document.getElementById("btnPreviewDrivePdf");
+      if (inv.linkPdf) {
+        driveBtn.href = inv.linkPdf;
+        driveBtn.classList.remove("hidden");
+      } else {
+        driveBtn.classList.add("hidden");
+      }
+
+      renderPreviewPaper();
+      const modal = document.getElementById("previewModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderPreviewPaper() {
+      if (!activePreviewInvoice) return;
+      const isTwo = document.getElementById("previewCopyMode").value === "2";
+      const sheets = buildInvoiceA4Html(activePreviewInvoice, isTwo);
+      const wrapper = document.getElementById("previewPaperWrapper");
+      wrapper.innerHTML =
+        `<div class="a4-sheet-preview">${sheets.sheet1}</div>` +
+        (isTwo ? `<div class="a4-sheet-preview">${sheets.sheet2}</div>` : "");
+    }
+
+    function togglePreviewCopyMode() {
+      renderPreviewPaper();
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById("previewModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function executePrintFromPreview() {
+      if (!activePreviewInvoice) return;
+      const isTwo = document.getElementById("previewCopyMode").value === "2";
+      printInvoiceA4(activePreviewInvoice, isTwo);
+    }
+
+    function sendPreviewInvoiceWa() {
+      if (activePreviewInvoice) {
+        sendInvoiceToWhatsApp(activePreviewInvoice);
+      }
+    }
+
+    function previewDraftFromForm() {
+      const namaPelanggan = document.getElementById("posNama").value.trim() || "Pelanggan Umum";
+      const noWa = document.getElementById("posWa").value.trim() || "-";
+      const nomorPolisi = document.getElementById("posNopol").value.trim().toUpperCase() || "-";
+      const merekTipe = document.getElementById("posMerek").value.trim() || "-";
+      const tahunMobil = document.getElementById("posTahun").value.trim() || "-";
+      const kilometer = document.getElementById("posKm").value.trim() || "0";
+      const namaMekanik = document.getElementById("posMekanik").value || "-";
+      const tahap = document.getElementById("posTahap").value;
+
+      if (cartItems.length === 0) {
+        return alert("Tambahkan minimal 1 item jasa atau sparepart untuk melihat Print Preview!");
+      }
+
+      const totals = getComputedTotals();
+      const draftInv = {
+        noTransaksi: document.getElementById("existingSpkNo").value || "PREVIEW-DRAFT",
+        tanggal: appState.todayStr || new Date().toISOString().slice(0, 10),
+        jam: "",
+        tahap,
+        namaPelanggan,
+        noWa,
+        nomorPolisi,
+        merekTipe,
+        tahunMobil,
+        kilometer,
+        namaMekanik,
+        metodeBayar: document.getElementById("metodeBayar").value,
+        items: cartItems,
+        kasir: currentUser?.username || "Admin",
+        statusPiutang: tahap === "ESTIMASI/SPK"
+          ? "Estimasi / SPK"
+          : (totals.sisaPiutang === 0 ? "Lunas" : (totals.totalDibayar === 0 ? "Belum Ada Pembayaran" : "Pembayaran Sebagian")),
+        ...totals
+      };
+
+      openPrintPreview(draftInv, false);
+    }
+
+    function printInvoiceByNo(noTrx, twoPages = false) {
+      const inv = findTrxByNo(noTrx);
+      if (!inv) return alert("Data transaksi tidak ditemukan.");
+      printInvoiceA4(inv, twoPages);
+    }
+
+    function printInvoiceA4(inv, twoPages) {
+      const sheets = buildInvoiceA4Html(inv, twoPages);
+      const area = document.getElementById("printArea");
+      area.innerHTML = sheets.sheet1 + (twoPages ? sheets.sheet2 : "");
+      area.classList.remove("hidden");
+      window.print();
+      area.classList.add("hidden");
+    }
+
+    /* ==================== KIRIM INVOICE & LINK PDF KE WHATSAPP ==================== */
+    function sendInvoiceWaByNo(noTrx) {
+      const trx = findTrxByNo(noTrx);
+      if (!trx) return alert("Data transaksi tidak ditemukan.");
+      sendInvoiceToWhatsApp(trx);
+    }
+
+    function sendInvoiceToWhatsApp(trx) {
+      let cleanWa = String(trx.noWa || "").replace(/\D/g, "");
+      if (cleanWa.startsWith("0")) {
+        cleanWa = "62" + cleanWa.slice(1);
+      } else if (!cleanWa.startsWith("62") && cleanWa.length > 0) {
+        cleanWa = "62" + cleanWa;
+      }
+      if (!cleanWa) {
+        return alert("Nomor WhatsApp pelanggan tidak valid!");
+      }
+
+      const itemLines = (trx.items || [])
+        .map((it, idx) => `${idx + 1}. ${it.namaItem} (${it.qty}x) = ${rp(it.subtotal)}`)
+        .join("\n");
+
+      const pesan = [
+        `*KLM GARAGE - BUKTI SERVIS & INVOICE*`,
+        `No. Transaksi: *${trx.noTransaksi}*`,
+        `Tanggal: ${trx.tanggal}`,
+        `Pelanggan: ${trx.namaPelanggan}`,
+        `Kendaraan: *${trx.nomorPolisi}* (${trx.merekTipe} - ${Number(trx.kilometer || 0).toLocaleString("id-ID")} KM)`,
+        `Mekanik: ${trx.namaMekanik}`,
+        ``,
+        `*Rincian Pekerjaan & Sparepart:*`,
+        itemLines,
+        ``,
+        `Subtotal: ${rp(trx.subtotal)}`,
+        trx.diskonNominal > 0 ? `Diskon: -${rp(trx.diskonNominal)}` : null,
+        trx.ppnNominal > 0 ? `PPN (${trx.ppnPersen}%): ${rp(trx.ppnNominal)}` : null,
+        `*Grand Total: ${rp(trx.grandTotal)}*`,
+        `Dibayar: ${rp(trx.totalDibayar)} (${trx.metodeBayar})`,
+        trx.sisaPiutang > 0 ? `Sisa Piutang: *${rp(trx.sisaPiutang)}*` : null,
+        `Status: *${trx.statusPiutang}*`,
+        trx.linkPdf ? `\nUnduh Invoice PDF A4:\n${trx.linkPdf}` : null,
+        ``,
+        `Terima kasih telah mempercayakan kendaraan Anda di *KLM Garage*.`
+      ].filter(Boolean).join("\n");
+
+      const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(pesan)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    /* ==================== AUTH ==================== */
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true;
+
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value.trim();
+      try {
+        const user = await callApi({ action: "login", username, password });
+        currentUser = user;
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("userBadgeName").textContent = user.namaLengkap;
+        document.getElementById("userBadgeRole").textContent = `Jabatan: ${user.jabatan}`;
+        await refreshAllData();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+      }
+    });
+
+    function logout() {
+      currentUser = null;
+      userTabManagerAuth = null;
+      cachedUsersList = [];
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      switchTab("dashboard");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function requestManagerApproval(description, callback) {
+      document.getElementById("managerModalDesc").textContent = description;
+      document.getElementById("mgrAuthUser").value = "";
+      document.getElementById("mgrAuthPin").value = "";
+      pendingManagerCallback = callback;
+      const modal = document.getElementById("managerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("mgrAuthUser").focus(), 50);
+    }
+
+    function closeManagerModal() {
+      const modal = document.getElementById("managerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("mgrAuthUser").value = "";
+      document.getElementById("mgrAuthPin").value = "";
+      pendingManagerCallback = null;
+    }
+
+    function confirmManagerAuth() {
+      const managerUser = document.getElementById("mgrAuthUser").value.trim();
+      const managerPin = document.getElementById("mgrAuthPin").value.trim();
+      if (!managerUser) {
+        alert("Username Manager wajib diisi!");
+        return;
+      }
+      if (!/^\d{6}$/.test(managerPin)) {
+        alert("PIN Manager wajib 6 digit angka!");
+        return;
+      }
+      const cb = pendingManagerCallback;
+      closeManagerModal();
+      if (cb) cb({ managerUser, managerPin, executor: currentUser.username });
+    }
+
+    /* ==================== LOAD & RENDER DATA ==================== */
+    async function refreshAllData() {
+      try {
+        appState = await callApi({ action: "init" });
+        if (!document.getElementById("filterDateStart").value && appState.todayStr) {
+          document.getElementById("filterDateStart").value = appState.todayStr.slice(0, 7) + "-01";
+          document.getElementById("filterDateEnd").value = appState.todayStr;
+        }
+        renderAll();
+      } catch (err) {
+        alert("Gagal sinkronisasi: " + err.message);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("lblTodayDate").textContent = appState.todayStr;
+      document.getElementById("statOmzetHarian").textContent = rp(appState.recap.omzetHarian);
+      document.getElementById("statOmzetBulan").textContent = rp(appState.recap.omzetBulanBerjalan);
+      document.getElementById("statLabaBulan").textContent = rp(appState.recap.labaKotorBulanBerjalan);
+      document.getElementById("statPiutang").textContent = rp(appState.recap.totalPiutang);
+
+      const lowStockItems = appState.stokSummary.filter(s => s.totalStok < 5);
+      document.getElementById("statLowStock").textContent = `${lowStockItems.length} Item`;
+
+      const todayInvoices = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.tanggal === appState.todayStr);
+      document.getElementById("tblTodayBody").innerHTML = todayInvoices.length
+        ? todayInvoices.map(t => {
+          const safeNo = escapeHtml(t.noTransaksi);
+          return `
+            <tr class="hover:bg-slate-900/60">
+              <td class="p-3"><input type="checkbox" class="chk-del-trx" value="${safeNo}" /></td>
+              <td class="p-3 font-bold text-cyan-300">${safeNo}</td>
+              <td class="p-3"><strong>${escapeHtml(t.namaPelanggan)}</strong><br/><span class="text-slate-400">${escapeHtml(t.nomorPolisi)} - ${escapeHtml(t.merekTipe)}</span></td>
+              <td class="p-3">${escapeHtml(t.namaMekanik)}</td>
+              <td class="p-3 text-right font-bold">${rp(t.grandTotal)}</td>
+              <td class="p-3">${escapeHtml(t.metodeBayar)}</td>
+              <td class="p-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.statusPiutang === 'Lunas' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                  ${escapeHtml(t.statusPiutang)}
+                </span>
+              </td>
+              <td class="p-3 flex flex-wrap gap-1">
+                <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">
+                  👁️ Preview
+                </button>
+                <button data-no="${safeNo}" onclick="printInvoiceByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">
+                  🖨️ Cetak
+                </button>
+                <button data-no="${safeNo}" onclick="sendInvoiceWaByNo(this.dataset.no)" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">
+                  📲 WA
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("")
+        : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Belum ada invoice selesai hari ini.</td></tr>`;
+
+      const spkList = appState.transaksi.filter(t => t.tahap === "ESTIMASI/SPK");
+      document.getElementById("tblSpkBody").innerHTML = spkList.length
+        ? spkList.map(s => {
+          const safeNo = escapeHtml(s.noTransaksi);
+          return `
+            <tr>
+              <td class="p-3 font-bold text-amber-300">${safeNo}</td>
+              <td class="p-3">${escapeHtml(s.tanggal)}</td>
+              <td class="p-3">${escapeHtml(s.namaPelanggan)} (${escapeHtml(s.noWa)})</td>
+              <td class="p-3">${escapeHtml(s.nomorPolisi)} - ${escapeHtml(s.merekTipe)} (${escapeHtml(s.tahunMobil)})</td>
+              <td class="p-3 text-right font-bold">${rp(s.grandTotal)}</td>
+              <td class="p-3 flex flex-wrap gap-1.5">
+                <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2.5 py-1.5 rounded bg-slate-800 text-cyan-300 font-semibold">
+                  👁️ Preview
+                </button>
+                <button data-no="${safeNo}" onclick="convertSpkByNo(this.dataset.no)" class="px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-bold">
+                  Konversi ke Invoice →
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("")
+        : `<tr><td colspan="6" class="p-4 text-center text-slate-500">Tidak ada SPK menunggu konversi.</td></tr>`;
+
+      document.getElementById("posMekanik").innerHTML = appState.mekanik.map(m =>
+        `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} (${escapeHtml(m.spesialisasi)})</option>`
+      ).join("");
+
+      document.getElementById("itemSelectStok").innerHTML = `<option value="">-- Pilih Sparepart dari Stok --</option>` +
+        appState.stokSummary.map(s =>
+          `<option value="${escapeHtml(s.kodeItem)}" data-nama="${escapeHtml(s.namaItem)}" data-harga="${s.hargaJual}" data-stok="${s.totalStok}">
+            [${escapeHtml(s.kodeItem)}] ${escapeHtml(s.namaItem)} (Sisa: ${s.totalStok}) - ${rp(s.hargaJual)}
+          </option>`
+        ).join("");
+
+      document.getElementById("tblStokSummaryBody").innerHTML = appState.stokSummary.map(s => {
+        const isLow = s.totalStok < 5;
+        return `
+          <tr class="${isLow ? 'bg-rose-950/30' : ''}">
+            <td class="p-3 font-bold">${escapeHtml(s.kodeItem)}</td>
+            <td class="p-3">${escapeHtml(s.namaItem)}</td>
+            <td class="p-3 text-center font-bold ${isLow ? 'text-rose-400' : 'text-emerald-400'}">${s.totalStok}</td>
+            <td class="p-3 text-right">${rp(s.hargaJual)}</td>
+            <td class="p-3">
+              ${isLow
+                ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">⚠️ STOK MENIPIS (&lt; 5)</span>`
+                : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Aman</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("tblBatchBody").innerHTML = appState.batches.map(b => {
+        const safeBatch = escapeHtml(b.batchId);
+        return `
+          <tr>
+            <td class="p-3 font-mono text-[11px]">${safeBatch}</td>
+            <td class="p-3 text-slate-400">${new Date(b.timestamp).toLocaleString("id-ID")}</td>
+            <td class="p-3 font-bold">${escapeHtml(b.kodeItem)}</td>
+            <td class="p-3">${escapeHtml(b.namaItem)}</td>
+            <td class="p-3 text-center">${b.qtyMasuk}</td>
+            <td class="p-3 text-center font-bold text-cyan-300">${b.qtySisa}</td>
+            <td class="p-3 text-right text-slate-400">${rp(b.hargaBeli)}</td>
+            <td class="p-3 text-right">${rp(b.hargaJual)}</td>
+            <td class="p-3">
+              <button data-batch="${safeBatch}" onclick="handleDeleteStok(this.dataset.batch)" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("tblRekapBulananBody").innerHTML = (appState.recap.rekapBulanan || []).map(r => `
+        <tr>
+          <td class="p-3 font-bold text-cyan-300">${escapeHtml(r.bulan)}</td>
+          <td class="p-3 text-center">${r.jumlahTrx}</td>
+          <td class="p-3 text-right font-bold">${rp(r.totalOmzet)}</td>
+          <td class="p-3 text-right text-amber-400">${rp(r.totalHpp)}</td>
+          <td class="p-3 text-right font-bold text-emerald-400">${rp(r.labaKotor)}</td>
+          <td class="p-3 text-right text-sky-300">${rp(r.totalTerbayar)}</td>
+          <td class="p-3 text-right text-rose-400">${rp(r.totalPiutang)}</td>
+        </tr>
+      `).join("");
+
+      const piutangList = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.sisaPiutang > 0);
+      document.getElementById("tblPiutangBody").innerHTML = piutangList.length
+        ? piutangList.map(p => {
+          const safeNo = escapeHtml(p.noTransaksi);
+          return `
+            <tr>
+              <td class="p-3 font-bold">${safeNo}</td>
+              <td class="p-3">${escapeHtml(p.tanggal)}</td>
+              <td class="p-3">${escapeHtml(p.namaPelanggan)} (${escapeHtml(p.nomorPolisi)})</td>
+              <td class="p-3 text-right">${rp(p.grandTotal)}</td>
+              <td class="p-3 text-right text-emerald-400">${rp(p.totalDibayar)}</td>
+              <td class="p-3 text-right font-bold text-rose-400">${rp(p.sisaPiutang)}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">${escapeHtml(p.statusPiutang)}</span></td>
+              <td class="p-3 flex flex-wrap gap-1">
+                <button data-no="${safeNo}" data-sisa="${p.sisaPiutang}" onclick="bayarPiutang(this.dataset.no, Number(this.dataset.sisa))" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">
+                  Terima Bayar
+                </button>
+                <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
+                  👁️ Preview
+                </button>
+                <button data-no="${safeNo}" onclick="sendInvoiceWaByNo(this.dataset.no)" class="px-2 py-1 rounded bg-slate-800 text-emerald-300 font-bold">
+                  WA Tagihan
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("")
+        : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Semua invoice lunas! Tidak ada piutang aktif.</td></tr>`;
+
+      document.getElementById("tblMekanikBody").innerHTML = appState.mekanik.map(m => `
+        <tr>
+          <td class="p-3 font-mono">${escapeHtml(m.id)}</td>
+          <td class="p-3 font-bold">${escapeHtml(m.nama)}</td>
+          <td class="p-3">${escapeHtml(m.spesialisasi)}</td>
+          <td class="p-3">
+            <button data-id="${escapeHtml(m.id)}" data-nama="${escapeHtml(m.nama)}" onclick="handleDeleteMekanik(this.dataset.id, this.dataset.nama)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      renderFilteredReport();
+    }
+
+    /* ==================== FILTER RENTANG TANGGAL & COGS / LABA KOTOR ==================== */
+    function getFilteredInvoices() {
+      const start = document.getElementById("filterDateStart").value;
+      const end = document.getElementById("filterDateEnd").value;
+      return appState.transaksi.filter(t => {
+        if (t.tahap !== "INVOICE") return false;
+        if (start && t.tanggal < start) return false;
+        if (end && t.tanggal > end) return false;
+        return true;
+      });
+    }
+
+    function renderFilteredReport() {
+      const list = getFilteredInvoices();
+      let sumOmzet = 0;
+      let sumNetSales = 0;
+      let sumHpp = 0;
+      let sumLaba = 0;
+
+      list.forEach(t => {
+        const net = t.grandTotal - (t.ppnNominal || 0);
+        sumOmzet += t.grandTotal;
+        sumNetSales += net;
+        sumHpp += (t.totalHpp || 0);
+        sumLaba += (t.labaKotor || 0);
+      });
+
+      const marginPct = sumNetSales > 0 ? ((sumLaba / sumNetSales) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("repFilterOmzet").textContent = rp(sumOmzet);
+      document.getElementById("repFilterHpp").textContent = rp(sumHpp);
+      document.getElementById("repFilterLaba").textContent = rp(sumLaba);
+      document.getElementById("repFilterMargin").textContent = `${marginPct}%`;
+
+      document.getElementById("tblFilterDetailBody").innerHTML = list.length
+        ? list.map(t => {
+            const net = t.grandTotal - (t.ppnNominal || 0);
+            return `
+              <tr class="hover:bg-slate-900/50">
+                <td class="p-2.5">${escapeHtml(t.tanggal)}</td>
+                <td class="p-2.5 font-bold text-cyan-300">${escapeHtml(t.noTransaksi)}</td>
+                <td class="p-2.5">${escapeHtml(t.namaPelanggan)} (${escapeHtml(t.nomorPolisi)})</td>
+                <td class="p-2.5 text-right">${rp(net)}</td>
+                <td class="p-2.5 text-right text-amber-400">${rp(t.totalHpp)}</td>
+                <td class="p-2.5 text-right font-bold text-emerald-400">${rp(t.labaKotor)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="6" class="p-4 text-center text-slate-500">Tidak ada transaksi invoice pada rentang tanggal ini.</td></tr>`;
+    }
+
+    function resetDateFilter() {
+      if (appState.todayStr) {
+        document.getElementById("filterDateStart").value = appState.todayStr.slice(0, 7) + "-01";
+        document.getElementById("filterDateEnd").value = appState.todayStr;
+      }
+      renderFilteredReport();
+    }
+
+    function exportFilteredReportCsv() {
+      const list = getFilteredInvoices();
+      if (!list.length) return alert("Tidak ada data pada rentang tanggal tersebut untuk diekspor!");
+      const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Tanggal", "No_Invoice", "Pelanggan", "Nomor_Polisi", "Mekanik", "Grand_Total", "PPN", "Omzet_Bersih", "HPP_FIFO", "Laba_Kotor", "Status_Piutang"];
+      const rows = list.map(t => [
+        escCsv(t.tanggal),
+        escCsv(t.noTransaksi),
+        escCsv(t.namaPelanggan),
+        escCsv(t.nomorPolisi),
+        escCsv(t.namaMekanik),
+        t.grandTotal,
+        t.ppnNominal,
+        t.grandTotal - t.ppnNominal,
+        t.totalHpp,
+        t.labaKotor,
+        escCsv(t.statusPiutang)
+      ].join(","));
+
+      const csvString = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Laporan_Laba_Kotor_KLM_Garage_${document.getElementById("filterDateStart").value}_sd_${document.getElementById("filterDateEnd").value}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tabId) {
+      if (tabId !== "users" && userTabManagerAuth) {
+        userTabManagerAuth = null;
+        cachedUsersList = [];
+      }
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabId).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("bg-cyan-500", "text-slate-950", "font-bold");
+        btn.classList.add("bg-slate-800/80", "text-slate-300");
+      });
+      const activeBtn = document.getElementById("nav-" + tabId);
+      activeBtn.classList.remove("bg-slate-800/80", "text-slate-300");
+      activeBtn.classList.add("bg-cyan-500", "text-slate-950", "font-bold");
+    }
+
+    /* ==================== FORM POS & KALKULASI ==================== */
+    function handleItemTipeChange() {
+      const tipe = document.getElementById("itemTipe").value;
+      if (tipe === "Sparepart") {
+        document.getElementById("itemSelectStok").classList.remove("hidden");
+        document.getElementById("itemNamaManual").classList.add("hidden");
+      } else {
+        document.getElementById("itemSelectStok").classList.add("hidden");
+        document.getElementById("itemNamaManual").classList.remove("hidden");
+        document.getElementById("itemHarga").value = "";
+      }
+    }
+
+    function fillFromStokSelect() {
+      const sel = document.getElementById("itemSelectStok");
+      const opt = sel.options[sel.selectedIndex];
+      if (opt && opt.value) {
+        document.getElementById("itemHarga").value = opt.dataset.harga;
+      }
+    }
+
+    function addCartItem() {
+      const tipe = document.getElementById("itemTipe").value;
+      const qty = Number(document.getElementById("itemQty").value);
+      const harga = Number(document.getElementById("itemHarga").value);
+
+      let kodeItem = "JASA";
+      let namaItem = "";
+
+      if (tipe === "Sparepart") {
+        const sel = document.getElementById("itemSelectStok");
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return alert("Pilih sparepart terlebih dahulu!");
+        kodeItem = opt.value;
+        namaItem = opt.dataset.nama;
+      } else {
+        namaItem = document.getElementById("itemNamaManual").value.trim();
+        if (!namaItem) return alert("Isi nama jasa servis!");
+      }
+
+      if (qty <= 0 || harga < 0) return alert("Qty dan harga tidak valid!");
+
+      cartItems.push({
+        tipe,
+        kodeItem,
+        namaItem,
+        qty,
+        harga,
+        subtotal: qty * harga
+      });
+      renderCart();
+    }
+
+    function removeCartItem(index) {
+      cartItems.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      document.getElementById("cartBody").innerHTML = cartItems.map((it, i) => `
+        <tr>
+          <td class="p-2">${escapeHtml(it.tipe)}</td>
+          <td class="p-2 font-mono">${escapeHtml(it.kodeItem)}</td>
+          <td class="p-2">${escapeHtml(it.namaItem)}</td>
+          <td class="p-2 text-center">${it.qty}</td>
+          <td class="p-2 text-right">${rp(it.harga)}</td>
+          <td class="p-2 text-right font-bold">${rp(it.subtotal)}</td>
+          <td class="p-2"><button onclick="removeCartItem(${i})" class="text-rose-400 font-bold">✕</button></td>
+        </tr>
+      `).join("");
+      recalculateTotals();
+    }
+
+    function handlePaymentMethodChange() {
+      const metode = document.getElementById("metodeBayar").value;
+      const btnUangPas = document.getElementById("btnUangPas");
+      const inTunai = document.getElementById("nominalTunai");
+      const inNonTunai = document.getElementById("nominalNonTunai");
+
+      if (metode === "Tunai") {
+        btnUangPas.disabled = false;
+        inTunai.disabled = false;
+        inNonTunai.disabled = true;
+        inNonTunai.value = 0;
+      } else if (metode === "Non Tunai (QRIS/Transfer)") {
+        btnUangPas.disabled = true;
+        inTunai.disabled = true;
+        inTunai.value = 0;
+        inNonTunai.disabled = false;
+      } else {
+        btnUangPas.disabled = true;
+        inTunai.disabled = false;
+        inNonTunai.disabled = false;
+      }
+      recalculateTotals();
+    }
+
+    function setUangPas() {
+      const grandTotal = getComputedTotals().grandTotal;
+      document.getElementById("nominalTunai").value = grandTotal;
+      recalculateTotals();
+    }
+
+    function getComputedTotals() {
+      const subtotal = cartItems.reduce((sum, it) => sum + it.subtotal, 0);
+      const diskonTipe = document.getElementById("diskonTipe").value;
+      const diskonNilai = Number(document.getElementById("diskonNilai").value || 0);
+      const diskonNominal = diskonTipe === "Persen" ? Math.round((subtotal * diskonNilai) / 100) : diskonNilai;
+      const setelahDiskon = Math.max(0, subtotal - diskonNominal);
+      const ppnPersen = Number(document.getElementById("ppnPersen").value || 0);
+      const ppnNominal = Math.round((setelahDiskon * ppnPersen) / 100);
+      const grandTotal = setelahDiskon + ppnNominal;
+
+      const nominalTunai = Number(document.getElementById("nominalTunai").value || 0);
+      const nominalNonTunai = Number(document.getElementById("nominalNonTunai").value || 0);
+      const uangDiterima = nominalTunai + nominalNonTunai;
+      const totalDibayar = Math.min(grandTotal, uangDiterima);
+      const kembalian = Math.max(0, uangDiterima - grandTotal);
+      const sisaPiutang = Math.max(0, grandTotal - totalDibayar);
+
+      return {
+        subtotal,
+        diskonTipe,
+        diskonNilai,
+        diskonNominal,
+        ppnPersen,
+        ppnNominal,
+        grandTotal,
+        nominalTunai,
+        nominalNonTunai,
+        uangDiterima,
+        totalDibayar,
+        kembalian,
+        sisaPiutang
+      };
+    }
+
+    function recalculateTotals() {
+      const t = getComputedTotals();
+      document.getElementById("lblSubtotal").textContent = rp(t.subtotal);
+      document.getElementById("lblDiskon").textContent = rp(t.diskonNominal);
+      document.getElementById("lblPpn").textContent = rp(t.ppnNominal);
+      document.getElementById("lblGrandTotal").textContent = rp(t.grandTotal);
+      document.getElementById("lblTotalDibayar").textContent = rp(t.uangDiterima);
+      document.getElementById("lblKembalian").textContent = rp(t.kembalian);
+      document.getElementById("lblSisaPiutang").textContent = rp(t.sisaPiutang);
+    }
+
+    function convertSpkByNo(noSpk) {
+      const spk = findTrxByNo(noSpk);
+      if (!spk) return alert("Data SPK tidak ditemukan.");
+      switchTab("pos");
+      document.getElementById("formPosTitle").textContent = `Konversi SPK (${spk.noTransaksi}) ke Invoice`;
+      document.getElementById("existingSpkNo").value = spk.noTransaksi;
+      document.getElementById("posTahap").value = "INVOICE";
+      document.getElementById("posNama").value = spk.namaPelanggan;
+      document.getElementById("posWa").value = spk.noWa;
+      document.getElementById("posNopol").value = spk.nomorPolisi;
+      document.getElementById("posMerek").value = spk.merekTipe;
+      document.getElementById("posTahun").value = spk.tahunMobil;
+      document.getElementById("posKm").value = spk.kilometer;
+      document.getElementById("posMekanik").value = spk.namaMekanik;
+      document.getElementById("diskonTipe").value = spk.diskonTipe || "Nominal";
+      document.getElementById("diskonNilai").value = spk.diskonNilai || 0;
+      document.getElementById("ppnPersen").value = spk.ppnPersen !== undefined ? spk.ppnPersen : 11;
+      document.getElementById("metodeBayar").value = "Tunai";
+      document.getElementById("nominalTunai").value = 0;
+      document.getElementById("nominalNonTunai").value = 0;
+      handlePaymentMethodChange();
+      cartItems = (spk.items || []).map(it => ({ ...it }));
+      renderCart();
+    }
+
+    function resetPosForm() {
+      document.getElementById("formPosTitle").textContent = "Buat Estimasi / SPK Baru";
+      document.getElementById("existingSpkNo").value = "";
+      document.getElementById("posTahap").value = "ESTIMASI/SPK";
+      ["posNama", "posWa", "posNopol", "posMerek", "posTahun", "posKm"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("diskonTipe").value = "Nominal";
+      document.getElementById("diskonNilai").value = 0;
+      document.getElementById("metodeBayar").value = "Tunai";
+      document.getElementById("nominalTunai").value = 0;
+      document.getElementById("nominalNonTunai").value = 0;
+      handlePaymentMethodChange();
+      cartItems = [];
+      renderCart();
+    }
+
+    function setSubmitButtonsDisabled(disabled) {
+      isSubmitting = disabled;
+      document.getElementById("btnSaveAndPrint").disabled = disabled;
+      document.getElementById("btnPrintOnly").disabled = disabled;
+    }
+
+    async function submitTransaction(mode) {
+      if (isSubmitting) return;
+
+      const namaPelanggan = document.getElementById("posNama").value.trim();
+      const noWa = document.getElementById("posWa").value.trim();
+      const nomorPolisi = document.getElementById("posNopol").value.trim().toUpperCase();
+      const merekTipe = document.getElementById("posMerek").value.trim();
+      const tahunMobil = document.getElementById("posTahun").value.trim();
+      const kilometer = document.getElementById("posKm").value.trim();
+      const namaMekanik = document.getElementById("posMekanik").value;
+      const tahap = document.getElementById("posTahap").value;
+
+      if (!namaPelanggan || !noWa || !nomorPolisi || !merekTipe || !tahunMobil || !kilometer || !namaMekanik) {
+        return alert("Harap lengkapi semua 7 data wajib pelanggan & kendaraan!");
+      }
+      if (cartItems.length === 0) {
+        return alert("Tambahkan minimal 1 item jasa atau sparepart!");
+      }
+
+      const totals = getComputedTotals();
+      const payloadData = {
+        existingNoTransaksi: document.getElementById("existingSpkNo").value,
+        tahap,
+        namaPelanggan,
+        noWa,
+        nomorPolisi,
+        merekTipe,
+        tahunMobil,
+        kilometer,
+        namaMekanik,
+        metodeBayar: document.getElementById("metodeBayar").value,
+        items: cartItems,
+        ...totals
+      };
+
+      if (mode === "PRINT_ONLY") {
+        requestManagerApproval("Otorisasi Cetak Saja (2 Lembar, tanpa menyimpan transaksi ke database):", async (auth) => {
+          setSubmitButtonsDisabled(true);
+          try {
+            const res = await callApi({ action: "generatePrintOnlyPdf", data: payloadData, auth });
+            const draftInv = {
+              ...payloadData,
+              noTransaksi: "DRAFT-CETAK",
+              tanggal: appState.todayStr,
+              jam: "-",
+              kasir: currentUser.username,
+              linkPdf: res.pdfUrl || "",
+              statusPiutang: totals.sisaPiutang > 0 ? "Pembayaran Sebagian / Belum Lunas" : "Lunas"
+            };
+            openPrintPreview(draftInv, true);
+          } catch (err) {
+            alert(err.message);
+          } finally {
+            setSubmitButtonsDisabled(false);
+          }
+        });
+        return;
+      }
+
+      const executeSave = async (managerAuth = null) => {
+        setSubmitButtonsDisabled(true);
+        try {
+          const res = await callApi({
+            action: "saveTransaksi",
+            data: payloadData,
+            user: currentUser.username,
+            managerAuth
+          });
+          appState = res.state;
+          renderAll();
+          if (tahap === "INVOICE") {
+            const savedInv = {
+              ...payloadData,
+              noTransaksi: res.noTransaksi,
+              tanggal: appState.todayStr,
+              jam: "",
+              kasir: currentUser.username,
+              linkPdf: res.pdfUrl || "",
+              statusPiutang: totals.sisaPiutang === 0 ? "Lunas" : (totals.totalDibayar === 0 ? "Belum Ada Pembayaran" : "Pembayaran Sebagian")
+            };
+            openPrintPreview(savedInv, false);
+          } else {
+            alert(`Estimasi / SPK (${res.noTransaksi}) berhasil disimpan!`);
+          }
+          resetPosForm();
+          switchTab("dashboard");
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          setSubmitButtonsDisabled(false);
+        }
+      };
+
+      if (totals.diskonNominal > 0) {
+        requestManagerApproval(`Otorisasi Diskon sebesar ${rp(totals.diskonNominal)}:`, (auth) => executeSave(auth));
+      } else {
+        executeSave(null);
+      }
+    }
+
+    /* ==================== HAPUS TRANSAKSI + RESTOCK FIFO (MAKS 5) ==================== */
+    function openDeleteTrxModal() {
+      const checked = Array.from(document.querySelectorAll(".chk-del-trx:checked")).map(cb => cb.value);
+      if (checked.length === 0) return alert("Pilih minimal 1 transaksi yang akan dihapus!");
+      if (checked.length > 5) return alert("Maksimal 5 transaksi dalam sekali hapus!");
+
+      requestManagerApproval(`Otorisasi Hapus ${checked.length} Transaksi (${checked.join(", ")}) & Kembalikan Stok FIFO:`, async (auth) => {
+        try {
+          const res = await callApi({ action: "deleteTransaksiBatch", noTransaksiList: checked, auth });
+          appState = res.state;
+          renderAll();
+          alert(`Transaksi berhasil dihapus dan ${res.restockedCount} unit sparepart telah dikembalikan ke batch FIFO asalnya.`);
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    /* ==================== PENCARIAN RIWAYAT NOPOL ==================== */
+    let lastNopolSearchResults = [];
+
+    async function searchHistoryNopol() {
+      const nopol = document.getElementById("searchNopolInput").value.trim();
+      if (!nopol) return alert("Masukkan Nomor Polisi!");
+      try {
+        const list = await callApi({ action: "searchNopol", nopol });
+        lastNopolSearchResults = list;
+        const container = document.getElementById("nopolResultContainer");
+        if (!list.length) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Tidak ditemukan riwayat untuk Nomor Polisi <strong>${escapeHtml(nopol.toUpperCase())}</strong>.</p>`;
+          return;
+        }
+        container.innerHTML = list.map((t, idx) => `
+          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-2">
+            <div class="flex flex-wrap justify-between gap-2">
+              <strong class="text-cyan-400">${escapeHtml(t.noTransaksi)} (${escapeHtml(t.tahap)}) - ${escapeHtml(t.tanggal)}</strong>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-amber-300 font-bold">Odometer: ${Number(t.kilometer).toLocaleString("id-ID")} KM</span>
+                <button onclick="openPrintPreview(lastNopolSearchResults[${idx}], false)" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
+                  👁️ Preview / Cetak
+                </button>
+                <button onclick="sendInvoiceToWhatsApp(lastNopolSearchResults[${idx}])" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">
+                  📲 Kirim WA
+                </button>
+              </div>
+            </div>
+            <div class="text-slate-300">Pelanggan: ${escapeHtml(t.namaPelanggan)} | Mobil: ${escapeHtml(t.merekTipe)} (${escapeHtml(t.tahunMobil)}) | Mekanik: ${escapeHtml(t.namaMekanik)}</div>
+            <ul class="list-disc pl-5 text-slate-400">
+              ${(t.items || []).map(it => `<li>[${escapeHtml(it.tipe)}] ${escapeHtml(it.namaItem)} (${Number(it.qty)}x) - ${rp(it.subtotal)}</li>`).join("")}
+            </ul>
+            <div class="font-bold text-right text-white">Total: ${rp(t.grandTotal)} (${escapeHtml(t.statusPiutang)})</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    /* ==================== STOK & MEKANIK ACTIONS ==================== */
+    document.getElementById("formAddStok").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      try {
+        appState = await callApi({
+          action: "addStok",
+          user: currentUser.username,
+          data: {
+            kodeItem: document.getElementById("stkKode").value,
+            namaItem: document.getElementById("stkNama").value,
+            qty: document.getElementById("stkQty").value,
+            hargaBeli: document.getElementById("stkBeli").value,
+            hargaJual: document.getElementById("stkJual").value
+          }
+        });
+        e.target.reset();
+        renderAll();
+        alert("Batch stok FIFO berhasil ditambahkan.");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        isSubmitting = false;
+      }
+    });
+
+    function handleDeleteStok(batchId) {
+      requestManagerApproval(`Otorisasi Hapus Batch Stok (${batchId}):`, async (auth) => {
+        try {
+          appState = await callApi({ action: "deleteStok", batchId, auth });
+          renderAll();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    function handleAddMekanik() {
+      const nama = document.getElementById("newMekNama").value.trim();
+      const spesialisasi = document.getElementById("newMekSpesialis").value.trim();
+      if (!nama) return alert("Isi nama mekanik!");
+      requestManagerApproval(`Otorisasi Tambah Mekanik (${nama}):`, async (auth) => {
+        try {
+          appState = await callApi({ action: "addMekanik", data: { nama, spesialisasi }, auth });
+          document.getElementById("newMekNama").value = "";
+          document.getElementById("newMekSpesialis").value = "";
+          renderAll();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    function handleDeleteMekanik(idMekanik, nama) {
+      requestManagerApproval(`Otorisasi Hapus Mekanik (${nama}):`, async (auth) => {
+        try {
+          appState = await callApi({ action: "deleteMekanik", idMekanik, auth });
+          renderAll();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    async function bayarPiutang(noTransaksi, sisa) {
+      const bayarStr = prompt(`Sisa piutang untuk ${noTransaksi} adalah ${rp(sisa)}.\nMasukkan nominal pembayaran diterima:`, sisa);
+      if (!bayarStr) return;
+      const tambahanBayar = Number(bayarStr);
+      if (isNaN(tambahanBayar) || tambahanBayar <= 0) return alert("Nominal tidak valid!");
+      const metode = prompt("Metode pelunasan (Tunai / Non Tunai / Pembayaran Gabungan):", "Tunai") || "Tunai";
+      try {
+        appState = await callApi({ action: "pelunasanPiutang", noTransaksi, tambahanBayar, metode, user: currentUser.username });
+        renderAll();
+        alert("Pembayaran piutang berhasil dicatat!");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+  </script>
+</body>
+</html>";
 
     let currentUser = null;
     let appState = { todayStr: "", mekanik: [], batches: [], stokSummary: [], transaksi: [], recap: {} };
