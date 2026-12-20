@@ -54,7 +54,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- LOGIN SCREEN (KOSONG SAAT AWAL DIBUKA) -->
+  <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
     <div class="glass-card max-w-md w-full p-8 rounded-2xl neon-glow text-center">
       <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 text-xs font-semibold mb-3">
@@ -100,7 +100,7 @@
               KLM <span class="text-cyan-400">GARAGE</span>
             </h1>
             <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              PRO ERP v3.2
+              PRO ERP v3.5
             </span>
           </div>
           <p class="text-xs text-slate-400">Next-Gen Auto Service, FIFO Sparepart &amp; Digital Billing</p>
@@ -147,6 +147,19 @@
     </nav>
   </header>
 
+  <!-- NOTIFIKASI PIUTANG JATUH TEMPO -->
+  <div id="overdueBanner" class="hidden bg-rose-950/90 border-b border-rose-500/50 px-4 md:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5 text-rose-200">
+        <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold animate-pulse">⚠️ JATUH TEMPO</span>
+        <span id="overdueBannerText">Terdapat transaksi piutang yang telah jatuh tempo!</span>
+      </div>
+      <button onclick="goToPiutangSection()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">
+        Lihat &amp; Tagih Piutang →
+      </button>
+    </div>
+  </div>
+
   <!-- LOADING BAR -->
   <div id="loadingBar" class="hidden bg-cyan-500/20 border-b border-cyan-500/40 text-cyan-300 text-xs text-center py-1.5 font-semibold">
     ⏳ Memproses data ke server Google Sheets &amp; Drive...
@@ -157,7 +170,7 @@
 
     <!-- TAB 1: DASHBOARD & TRANSAKSI HARI INI -->
     <section id="tab-dashboard" class="tab-section space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
         <div class="glass-card p-4 rounded-xl">
           <div class="text-xs text-slate-400">Omzet Hari Ini</div>
           <div id="statOmzetHarian" class="text-lg font-bold text-cyan-400 mt-1">Rp 0</div>
@@ -172,7 +185,11 @@
         </div>
         <div class="glass-card p-4 rounded-xl">
           <div class="text-xs text-slate-400">Total Piutang Aktif</div>
-          <div id="statPiutang" class="text-lg font-bold text-rose-400 mt-1">Rp 0</div>
+          <div id="statPiutang" class="text-lg font-bold text-amber-400 mt-1">Rp 0</div>
+        </div>
+        <div class="glass-card p-4 rounded-xl border-rose-500/40">
+          <div class="text-xs text-rose-300 font-semibold">Piutang Jatuh Tempo</div>
+          <div id="statPiutangOverdue" class="text-lg font-bold text-rose-400 mt-1">Rp 0 (0)</div>
         </div>
         <div class="glass-card p-4 rounded-xl">
           <div class="text-xs text-slate-400">Stok Menipis (&lt; 5)</div>
@@ -201,7 +218,7 @@
                 <th class="p-3">Mekanik</th>
                 <th class="p-3 text-right">Grand Total</th>
                 <th class="p-3">Pembayaran</th>
-                <th class="p-3">Status Piutang</th>
+                <th class="p-3">Status &amp; Jatuh Tempo</th>
                 <th class="p-3">Preview, Cetak &amp; WA</th>
               </tr>
             </thead>
@@ -249,7 +266,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
           <div>
             <label class="font-semibold text-slate-300">Tahap Transaksi *</label>
-            <select id="posTahap" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+            <select id="posTahap" onchange="recalculateTotals()" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
               <option value="ESTIMASI/SPK">1. Estimasi / SPK (Belum Potong Stok)</option>
               <option value="INVOICE">2. Invoice Final (Potong Stok FIFO &amp; Arsip PDF)</option>
             </select>
@@ -340,11 +357,11 @@
                 <input type="number" id="ppnPersen" value="11" min="0" oninput="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700" />
               </div>
             </div>
-            <p class="text-[11px] text-amber-400">* Jika Nilai Diskon &gt; 0, sistem akan meminta PIN Manager (6 digit) saat proses simpan.</p>
+            <p class="text-[11px] text-amber-400">* Setiap pemberian diskon (Nominal / Persen) wajib otorisasi PIN Manager saat Simpan &amp; Cetak.</p>
           </div>
 
           <div id="paymentBox" class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
-            <h3 class="font-bold text-cyan-300 uppercase">Pembayaran &amp; Dukungan DP / Tempo</h3>
+            <h3 class="font-bold text-cyan-300 uppercase">Pembayaran, DP / Tempo &amp; Jatuh Tempo</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="text-slate-400">Metode Pembayaran</label>
@@ -371,6 +388,13 @@
                 <label class="text-slate-400">Nominal Non Tunai (Rp)</label>
                 <input type="number" id="nominalNonTunai" value="0" min="0" disabled oninput="recalculateTotals()" class="w-full mt-1 p-2 rounded bg-slate-950 border border-slate-700 disabled:opacity-40" />
               </div>
+            </div>
+
+            <!-- INPUT TANGGAL JATUH TEMPO (OTOMATIS AKTIF SAAT SISA PIUTANG > 0) -->
+            <div id="dueDateFieldWrapper" class="hidden pt-1 border-t border-slate-800">
+              <label class="text-amber-300 font-semibold block">📅 Tanggal Jatuh Tempo Piutang *</label>
+              <input type="date" id="posJatuhTempo" class="w-full mt-1 p-2 rounded bg-slate-950 border border-amber-500/50 text-white" />
+              <p class="text-[11px] text-slate-400 mt-1">Wajib diisi jika pembayaran kurang dari Grand Total (DP / Tempo).</p>
             </div>
           </div>
         </div>
@@ -557,19 +581,26 @@
         </div>
       </div>
 
-      <div class="glass-card p-5 rounded-xl">
-        <h2 class="text-base font-bold text-rose-400 mb-3">Daftar Transaksi Piutang &amp; Pelunasan</h2>
+      <!-- DAFTAR TRANSAKSI PIUTANG & JATUH TEMPO -->
+      <div id="piutangSectionCard" class="glass-card p-5 rounded-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-rose-400">Daftar Transaksi Piutang &amp; Pelunasan</h2>
+            <p class="text-xs text-slate-400">Transaksi yang melewati tanggal jatuh tempo otomatis ditandai di bagian paling atas.</p>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-900 text-slate-300">
               <tr>
                 <th class="p-3">No. Invoice</th>
-                <th class="p-3">Tanggal</th>
+                <th class="p-3">Tgl Transaksi</th>
+                <th class="p-3">Jatuh Tempo</th>
                 <th class="p-3">Pelanggan &amp; Nopol</th>
                 <th class="p-3 text-right">Grand Total</th>
                 <th class="p-3 text-right">Sudah Dibayar</th>
                 <th class="p-3 text-right">Sisa Piutang</th>
-                <th class="p-3">Keterangan Status</th>
+                <th class="p-3">Status &amp; Peringatan</th>
                 <th class="p-3">Aksi</th>
               </tr>
             </thead>
@@ -696,7 +727,7 @@
     </div>
   </div>
 
-  <!-- MODAL OTORISASI MANAGER (6 DIGIT PIN - KOSONG DEFAULT) -->
+  <!-- MODAL OTORISASI MANAGER (6 DIGIT PIN) -->
   <div id="managerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
     <div class="glass-card max-w-sm w-full p-6 rounded-2xl border border-amber-500/40">
       <h3 class="text-base font-bold text-amber-400">🔐 Otorisasi Manager Diperlukan</h3>
@@ -742,7 +773,6 @@
     let userTabManagerAuth = null;
     let cachedUsersList = [];
 
-    // Bersihkan Service Worker lama agar cache versi sebelumnya tidak menghambat login
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         for (let r of regs) r.unregister();
@@ -750,6 +780,15 @@
     }
 
     const rp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function getDefaultDueDateStr(baseDateStr, addDays = 7) {
+      const base = baseDateStr ? new Date(baseDateStr + "T00:00:00") : new Date();
+      base.setDate(base.getDate() + addDays);
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, "0");
+      const d = String(base.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -787,6 +826,15 @@
       } finally {
         document.getElementById("loadingBar").classList.add("hidden");
       }
+    }
+
+    /* ==================== NAVIGASI KE PIUTANG JATUH TEMPO ==================== */
+    function goToPiutangSection() {
+      switchTab("rekap");
+      setTimeout(() => {
+        const el = document.getElementById("piutangSectionCard");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 100);
     }
 
     /* ==================== MENU KELOLA USER & GANTI PIN (PROTEKSI MANAGER) ==================== */
@@ -932,6 +980,7 @@
     function buildInvoiceA4Html(inv, twoPages) {
       const docTitle = inv.tahap === "ESTIMASI/SPK" ? "ESTIMASI / SPK" : "INVOICE SERVIS";
       const kembalian = Number(inv.kembalian || Math.max(0, ((Number(inv.nominalTunai) || 0) + (Number(inv.nominalNonTunai) || 0)) - (Number(inv.grandTotal) || 0)));
+      const sisaPiutang = Number(inv.sisaPiutang || 0);
 
       const renderSheet = (copyLabel) => `
         <div style="padding: 15mm; font-family: Arial, Helvetica, sans-serif; color: #0f172a; page-break-after: ${twoPages ? 'always' : 'auto'};">
@@ -994,7 +1043,8 @@
               Tunai: ${rp(inv.nominalTunai)} | Non-Tunai: ${rp(inv.nominalNonTunai)}<br/>
               Total Dibayar: <strong>${rp(inv.totalDibayar)}</strong><br/>
               ${kembalian > 0 ? `Kembalian: <strong style="color:#059669;">${rp(kembalian)}</strong><br/>` : ""}
-              Sisa Piutang / Tempo: <strong style="color:#dc2626;">${rp(inv.sisaPiutang)}</strong>
+              Sisa Piutang / Tempo: <strong style="color:#dc2626;">${rp(sisaPiutang)}</strong>
+              ${sisaPiutang > 0 && inv.tanggalJatuhTempo ? `<br/>Tanggal Jatuh Tempo: <strong style="color:#b91c1c;">${escapeHtml(inv.tanggalJatuhTempo)}</strong>` : ""}
             </div>
             <div style="width:42%; line-height:1.8;">
               <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>${rp(inv.subtotal)}</span></div>
@@ -1090,6 +1140,7 @@
       const kilometer = document.getElementById("posKm").value.trim() || "0";
       const namaMekanik = document.getElementById("posMekanik").value || "-";
       const tahap = document.getElementById("posTahap").value;
+      const tanggalJatuhTempo = document.getElementById("posJatuhTempo").value || "";
 
       if (cartItems.length === 0) {
         return alert("Tambahkan minimal 1 item jasa atau sparepart untuk melihat Print Preview!");
@@ -1111,6 +1162,7 @@
         metodeBayar: document.getElementById("metodeBayar").value,
         items: cartItems,
         kasir: currentUser?.username || "Admin",
+        tanggalJatuhTempo: totals.sisaPiutang > 0 ? tanggalJatuhTempo : "",
         statusPiutang: tahap === "ESTIMASI/SPK"
           ? "Estimasi / SPK"
           : (totals.sisaPiutang === 0 ? "Lunas" : (totals.totalDibayar === 0 ? "Belum Ada Pembayaran" : "Pembayaran Sebagian")),
@@ -1174,6 +1226,7 @@
         `*Grand Total: ${rp(trx.grandTotal)}*`,
         `Dibayar: ${rp(trx.totalDibayar)} (${trx.metodeBayar})`,
         trx.sisaPiutang > 0 ? `Sisa Piutang: *${rp(trx.sisaPiutang)}*` : null,
+        trx.sisaPiutang > 0 && trx.tanggalJatuhTempo ? `Jatuh Tempo: *${trx.tanggalJatuhTempo}*` : null,
         `Status: *${trx.statusPiutang}*`,
         trx.linkPdf ? `\nUnduh Invoice PDF A4:\n${trx.linkPdf}` : null,
         ``,
@@ -1223,6 +1276,7 @@
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginErrorBox").classList.add("hidden");
+      document.getElementById("overdueBanner").classList.add("hidden");
       switchTab("dashboard");
       document.getElementById("loginScreen").classList.remove("hidden");
     }
@@ -1271,6 +1325,9 @@
           document.getElementById("filterDateStart").value = appState.todayStr.slice(0, 7) + "-01";
           document.getElementById("filterDateEnd").value = appState.todayStr;
         }
+        if (!document.getElementById("posJatuhTempo").value && appState.todayStr) {
+          document.getElementById("posJatuhTempo").value = getDefaultDueDateStr(appState.todayStr, 7);
+        }
         renderAll();
       } catch (err) {
         alert("Gagal sinkronisasi: " + err.message);
@@ -1283,6 +1340,20 @@
       document.getElementById("statOmzetBulan").textContent = rp(appState.recap.omzetBulanBerjalan);
       document.getElementById("statLabaBulan").textContent = rp(appState.recap.labaKotorBulanBerjalan);
       document.getElementById("statPiutang").textContent = rp(appState.recap.totalPiutang);
+
+      const overdueCount = Number(appState.recap.jumlahPiutangJatuhTempo || 0);
+      const overdueTotal = Number(appState.recap.totalPiutangJatuhTempo || 0);
+      document.getElementById("statPiutangOverdue").textContent = `${rp(overdueTotal)} (${overdueCount})`;
+
+      // Banner Notifikasi Piutang Jatuh Tempo
+      const banner = document.getElementById("overdueBanner");
+      if (overdueCount > 0) {
+        document.getElementById("overdueBannerText").innerHTML =
+          `Terdapat <strong>${overdueCount} transaksi piutang</strong> telah jatuh tempo dengan total tagihan <strong>${rp(overdueTotal)}</strong>!`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
 
       const lowStockItems = appState.stokSummary.filter(s => s.totalStok < 5);
       document.getElementById("statLowStock").textContent = `${lowStockItems.length} Item`;
@@ -1300,9 +1371,10 @@
               <td class="p-3 text-right font-bold">${rp(t.grandTotal)}</td>
               <td class="p-3">${escapeHtml(t.metodeBayar)}</td>
               <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.statusPiutang === 'Lunas' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.statusPiutang === 'Lunas' ? 'bg-emerald-500/20 text-emerald-300' : (t.isJatuhTempo ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-300')}">
                   ${escapeHtml(t.statusPiutang)}
                 </span>
+                ${t.sisaPiutang > 0 && t.tanggalJatuhTempo ? `<div class="text-[10px] mt-1 ${t.isJatuhTempo ? 'text-rose-400 font-bold' : 'text-slate-400'}">Tempo: ${escapeHtml(t.tanggalJatuhTempo)}</div>` : ""}
               </td>
               <td class="p-3 flex flex-wrap gap-1">
                 <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">
@@ -1405,19 +1477,30 @@
         </tr>
       `).join("");
 
-      const piutangList = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.sisaPiutang > 0);
+      // Render Daftar Piutang (Prioritaskan yang Jatuh Tempo di urutan paling atas)
+      const piutangList = appState.transaksi
+        .filter(t => t.tahap === "INVOICE" && t.sisaPiutang > 0)
+        .sort((a, b) => (b.isJatuhTempo ? 1 : 0) - (a.isJatuhTempo ? 1 : 0));
+
       document.getElementById("tblPiutangBody").innerHTML = piutangList.length
         ? piutangList.map(p => {
           const safeNo = escapeHtml(p.noTransaksi);
           return `
-            <tr>
-              <td class="p-3 font-bold">${safeNo}</td>
+            <tr class="${p.isJatuhTempo ? 'bg-rose-950/35' : ''}">
+              <td class="p-3 font-bold text-cyan-300">${safeNo}</td>
               <td class="p-3">${escapeHtml(p.tanggal)}</td>
+              <td class="p-3 font-bold ${p.isJatuhTempo ? 'text-rose-400' : 'text-slate-300'}">
+                ${escapeHtml(p.tanggalJatuhTempo || "-")}
+              </td>
               <td class="p-3">${escapeHtml(p.namaPelanggan)} (${escapeHtml(p.nomorPolisi)})</td>
               <td class="p-3 text-right">${rp(p.grandTotal)}</td>
               <td class="p-3 text-right text-emerald-400">${rp(p.totalDibayar)}</td>
               <td class="p-3 text-right font-bold text-rose-400">${rp(p.sisaPiutang)}</td>
-              <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">${escapeHtml(p.statusPiutang)}</span></td>
+              <td class="p-3">
+                <span class="px-2 py-0.5 rounded font-bold ${p.isJatuhTempo ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-300'}">
+                  ${p.isJatuhTempo ? `⚠️ JATUH TEMPO${p.hariTerlambat > 0 ? ` (+${p.hariTerlambat} hr)` : " (Hari Ini)"}` : escapeHtml(p.statusPiutang)}
+                </span>
+              </td>
               <td class="p-3 flex flex-wrap gap-1">
                 <button data-no="${safeNo}" data-sisa="${p.sisaPiutang}" onclick="bayarPiutang(this.dataset.no, Number(this.dataset.sisa))" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">
                   Terima Bayar
@@ -1425,14 +1508,14 @@
                 <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
                   👁️ Preview
                 </button>
-                <button data-no="${safeNo}" onclick="sendInvoiceWaByNo(this.dataset.no)" class="px-2 py-1 rounded bg-slate-800 text-emerald-300 font-bold">
-                  WA Tagihan
+                <button data-no="${safeNo}" onclick="sendInvoiceWaByNo(this.dataset.no)" class="px-2 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 font-bold">
+                  📲 Tagih WA
                 </button>
               </td>
             </tr>
           `;
         }).join("")
-        : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Semua invoice lunas! Tidak ada piutang aktif.</td></tr>`;
+        : `<tr><td colspan="9" class="p-4 text-center text-slate-500">Semua invoice lunas! Tidak ada piutang aktif.</td></tr>`;
 
       document.getElementById("tblMekanikBody").innerHTML = appState.mekanik.map(m => `
         <tr>
@@ -1513,7 +1596,7 @@
       const list = getFilteredInvoices();
       if (!list.length) return alert("Tidak ada data pada rentang tanggal tersebut untuk diekspor!");
       const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const headers = ["Tanggal", "No_Invoice", "Pelanggan", "Nomor_Polisi", "Mekanik", "Grand_Total", "PPN", "Omzet_Bersih", "HPP_FIFO", "Laba_Kotor", "Status_Piutang"];
+      const headers = ["Tanggal", "No_Invoice", "Pelanggan", "Nomor_Polisi", "Mekanik", "Grand_Total", "PPN", "Omzet_Bersih", "HPP_FIFO", "Laba_Kotor", "Status_Piutang", "Tanggal_Jatuh_Tempo"];
       const rows = list.map(t => [
         escCsv(t.tanggal),
         escCsv(t.noTransaksi),
@@ -1525,7 +1608,8 @@
         t.grandTotal - t.ppnNominal,
         t.totalHpp,
         t.labaKotor,
-        escCsv(t.statusPiutang)
+        escCsv(t.statusPiutang),
+        escCsv(t.tanggalJatuhTempo || "-")
       ].join(","));
 
       const csvString = "\uFEFF" + [headers.join(","), ...rows].join("\n");
@@ -1695,6 +1779,7 @@
 
     function recalculateTotals() {
       const t = getComputedTotals();
+      const tahap = document.getElementById("posTahap").value;
       document.getElementById("lblSubtotal").textContent = rp(t.subtotal);
       document.getElementById("lblDiskon").textContent = rp(t.diskonNominal);
       document.getElementById("lblPpn").textContent = rp(t.ppnNominal);
@@ -1702,6 +1787,18 @@
       document.getElementById("lblTotalDibayar").textContent = rp(t.uangDiterima);
       document.getElementById("lblKembalian").textContent = rp(t.kembalian);
       document.getElementById("lblSisaPiutang").textContent = rp(t.sisaPiutang);
+
+      // Tampilkan kolom Tanggal Jatuh Tempo otomatis saat tahap INVOICE & sisaPiutang > 0
+      const dueWrap = document.getElementById("dueDateFieldWrapper");
+      const dueInput = document.getElementById("posJatuhTempo");
+      if (tahap === "INVOICE" && t.sisaPiutang > 0) {
+        dueWrap.classList.remove("hidden");
+        if (!dueInput.value) {
+          dueInput.value = getDefaultDueDateStr(appState.todayStr, 7);
+        }
+      } else {
+        dueWrap.classList.add("hidden");
+      }
     }
 
     function convertSpkByNo(noSpk) {
@@ -1724,6 +1821,7 @@
       document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
+      document.getElementById("posJatuhTempo").value = getDefaultDueDateStr(appState.todayStr, 7);
       handlePaymentMethodChange();
       cartItems = (spk.items || []).map(it => ({ ...it }));
       renderCart();
@@ -1739,6 +1837,7 @@
       document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
+      document.getElementById("posJatuhTempo").value = getDefaultDueDateStr(appState.todayStr, 7);
       handlePaymentMethodChange();
       cartItems = [];
       renderCart();
@@ -1761,6 +1860,7 @@
       const kilometer = document.getElementById("posKm").value.trim();
       const namaMekanik = document.getElementById("posMekanik").value;
       const tahap = document.getElementById("posTahap").value;
+      const tanggalJatuhTempo = document.getElementById("posJatuhTempo").value;
 
       if (!namaPelanggan || !noWa || !nomorPolisi || !merekTipe || !tahunMobil || !kilometer || !namaMekanik) {
         return alert("Harap lengkapi semua 7 data wajib pelanggan & kendaraan!");
@@ -1770,6 +1870,10 @@
       }
 
       const totals = getComputedTotals();
+      if (tahap === "INVOICE" && totals.sisaPiutang > 0 && !tanggalJatuhTempo) {
+        return alert("Harap isi Tanggal Jatuh Tempo untuk transaksi piutang / DP / tempo!");
+      }
+
       const payloadData = {
         existingNoTransaksi: document.getElementById("existingSpkNo").value,
         tahap,
@@ -1781,10 +1885,12 @@
         kilometer,
         namaMekanik,
         metodeBayar: document.getElementById("metodeBayar").value,
+        tanggalJatuhTempo: totals.sisaPiutang > 0 ? tanggalJatuhTempo : "",
         items: cartItems,
         ...totals
       };
 
+      // Mode CETAK SAJA (2 Lembar, tanpa simpan DB): tetap memerlukan otorisasi PIN Manager
       if (mode === "PRINT_ONLY") {
         requestManagerApproval("Otorisasi Cetak Saja (2 Lembar, tanpa menyimpan transaksi ke database):", async (auth) => {
           setSubmitButtonsDisabled(true);
@@ -1809,6 +1915,7 @@
         return;
       }
 
+      // Mode SIMPAN & CETAK: tanpa PIN Manager jika tidak ada diskon; WAJIB PIN Manager jika ada diskon (nominal/persen)
       const executeSave = async (managerAuth = null) => {
         setSubmitButtonsDisabled(true);
         try {
@@ -1843,8 +1950,12 @@
         }
       };
 
-      if (totals.diskonNominal > 0) {
-        requestManagerApproval(`Otorisasi Diskon sebesar ${rp(totals.diskonNominal)}:`, (auth) => executeSave(auth));
+      const hasDiscount = Number(totals.diskonNilai || 0) > 0 || Number(totals.diskonNominal || 0) > 0;
+      if (hasDiscount) {
+        const ketDiskon = totals.diskonTipe === "Persen"
+          ? `${totals.diskonNilai}% (${rp(totals.diskonNominal)})`
+          : `${rp(totals.diskonNominal)}`;
+        requestManagerApproval(`Otorisasi Pemberian Diskon (${ketDiskon}):`, (auth) => executeSave(auth));
       } else {
         executeSave(null);
       }
