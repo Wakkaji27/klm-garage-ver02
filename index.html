@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KLM Garage | Futuristic Auto Workshop POS & ERP</title>
+  <title>KLM Garage | Futuristic Auto Workshop POS &amp; ERP</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#06b6d4" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -54,7 +54,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- LOGIN SCREEN -->
+  <!-- LOGIN SCREEN (KOSONG SAAT AWAL DIBUKA) -->
   <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
     <div class="glass-card max-w-md w-full p-8 rounded-2xl neon-glow text-center">
       <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 text-xs font-semibold mb-3">
@@ -65,15 +65,15 @@
       </h1>
       <p class="text-slate-400 text-xs mt-1 mb-6">Workshop CRUD, FIFO Inventory &amp; Invoice System</p>
 
-      <form id="loginForm" class="space-y-4 text-left">
+      <form id="loginForm" autocomplete="off" class="space-y-4 text-left">
         <div>
           <label class="text-xs text-slate-300 font-semibold">Username</label>
-          <input type="text" id="loginUser" value="riffath" required
+          <input type="text" id="loginUser" value="" placeholder="Masukkan username Anda" autocomplete="off" required
             class="w-full mt-1 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
         </div>
         <div>
           <label class="text-xs text-slate-300 font-semibold">Password (6 Digit Angka)</label>
-          <input type="password" id="loginPass" value="123456" maxlength="6" pattern="\d{6}" inputmode="numeric" required
+          <input type="password" id="loginPass" value="" placeholder="••••••" maxlength="6" pattern="\d{6}" inputmode="numeric" autocomplete="new-password" required
             class="w-full mt-1 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white tracking-widest focus:border-cyan-400 focus:outline-none" />
         </div>
         <button type="submit" id="btnLoginSubmit"
@@ -98,7 +98,7 @@
               KLM <span class="text-cyan-400">GARAGE</span>
             </h1>
             <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              PRO ERP v3.0
+              PRO ERP v3.1
             </span>
           </div>
           <p class="text-xs text-slate-400">Next-Gen Auto Service, FIFO Sparepart &amp; Digital Billing</p>
@@ -121,23 +121,26 @@
 
     <!-- NAVIGATION TABS -->
     <nav class="max-w-7xl mx-auto mt-4 flex gap-2 overflow-x-auto pb-1 text-xs font-semibold">
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold whitespace-nowrap">
         📊 Dashboard &amp; Transaksi Hari Ini
       </button>
-      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
         🛠️ Buat Estimasi / SPK / Invoice
       </button>
-      <button onclick="switchTab('nopol')" id="nav-nopol" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('nopol')" id="nav-nopol" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
         🔍 Cek Riwayat Nopol
       </button>
-      <button onclick="switchTab('stok')" id="nav-stok" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('stok')" id="nav-stok" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
         📦 Stok Sparepart (FIFO)
       </button>
-      <button onclick="switchTab('rekap')" id="nav-rekap" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('rekap')" id="nav-rekap" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
         💰 Rekap Omzet, Laba Kotor &amp; Piutang
       </button>
-      <button onclick="switchTab('mekanik')" id="nav-mekanik" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+      <button onclick="switchTab('mekanik')" id="nav-mekanik" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
         👨‍🔧 Daftar Mekanik
+      </button>
+      <button onclick="openProtectedUserTab()" id="nav-users" class="nav-btn px-4 py-2 rounded-lg bg-slate-800/80 text-amber-300 border border-amber-500/30 hover:bg-slate-700 whitespace-nowrap">
+        🔐 Kelola User &amp; PIN
       </button>
     </nav>
   </header>
@@ -205,7 +208,7 @@
         </div>
       </div>
 
-      <!-- DAFTAR ESTIMASI / SPK AKTIF (BELUM DIKONVERSI) -->
+      <!-- DAFTAR ESTIMASI / SPK AKTIF -->
       <div class="glass-card p-5 rounded-xl">
         <h2 class="text-base font-bold text-amber-400 mb-3">Daftar Estimasi / SPK Menunggu Konversi ke Invoice</h2>
         <div class="overflow-x-auto">
@@ -241,7 +244,6 @@
 
         <input type="hidden" id="existingSpkNo" value="" />
 
-        <!-- DATA PELANGGAN & KENDARAAN WAJIB -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
           <div>
             <label class="font-semibold text-slate-300">Tahap Transaksi *</label>
@@ -280,7 +282,6 @@
           </div>
         </div>
 
-        <!-- INPUT ITEM JASA / SPAREPART -->
         <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <h3 class="text-xs font-bold text-cyan-300 uppercase">Tambah Jasa Servis / Sparepart</h3>
           <div class="grid grid-cols-1 md:grid-cols-6 gap-2 text-xs">
@@ -317,7 +318,6 @@
           </div>
         </div>
 
-        <!-- KALKULASI DISKON (OTORISASI MANAGER), PPN & PEMBAYARAN -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
           <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
             <h3 class="font-bold text-cyan-300 uppercase">Diskon &amp; Pajak (PPN)</h3>
@@ -373,7 +373,6 @@
           </div>
         </div>
 
-        <!-- RINGKASAN GRAND TOTAL & TOMBOL AKSI -->
         <div class="bg-slate-950 p-4 rounded-xl border border-cyan-500/30 flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1 text-xs">
             <div>Subtotal: <strong id="lblSubtotal">Rp 0</strong> | Diskon: <strong id="lblDiskon" class="text-rose-400">Rp 0</strong> | PPN: <strong id="lblPpn">Rp 0</strong></div>
@@ -433,7 +432,6 @@
         </form>
       </div>
 
-      <!-- RINGKASAN STOK PER ITEM (PERINGATAN < 5) -->
       <div class="glass-card p-5 rounded-xl">
         <h2 class="text-base font-bold text-white mb-3">Ringkasan Total Stok Tersedia (Peringatan &lt; 5 Unit)</h2>
         <div class="overflow-x-auto">
@@ -452,7 +450,6 @@
         </div>
       </div>
 
-      <!-- DETAIL BATCH TIMESTAMP FIFO -->
       <div class="glass-card p-5 rounded-xl">
         <h2 class="text-base font-bold text-white mb-3">Antrean Batch Stok Timestamp (Urutan Pemotongan FIFO)</h2>
         <div class="overflow-x-auto">
@@ -476,10 +473,8 @@
       </div>
     </section>
 
-    <!-- TAB 5: REKAP OMZET, LABA KOTOR (COGS FIFO) & PIUTANG -->
+    <!-- TAB 5: REKAP OMZET, LABA KOTOR & PIUTANG -->
     <section id="tab-rekap" class="tab-section hidden space-y-6">
-
-      <!-- FILTER RENTANG TANGGAL & LAPORAN LABA KOTOR (COGS / HPP FIFO) -->
       <div class="glass-card p-5 rounded-xl space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
@@ -540,7 +535,6 @@
         </div>
       </div>
 
-      <!-- REKAP OMZET & LABA KOTOR BULANAN -->
       <div class="glass-card p-5 rounded-xl">
         <h2 class="text-base font-bold text-cyan-400 mb-3">Rekap Omzet &amp; Laba Kotor Bulanan</h2>
         <div class="overflow-x-auto">
@@ -561,7 +555,6 @@
         </div>
       </div>
 
-      <!-- DAFTAR TRANSAKSI PIUTANG -->
       <div class="glass-card p-5 rounded-xl">
         <h2 class="text-base font-bold text-rose-400 mb-3">Daftar Transaksi Piutang &amp; Pelunasan</h2>
         <div class="overflow-x-auto">
@@ -610,6 +603,54 @@
       </div>
     </section>
 
+    <!-- TAB 7: KELOLA USER & GANTI PIN (TERPROTEKSI OTORISASI MANAGER) -->
+    <section id="tab-users" class="tab-section hidden space-y-6">
+      <div class="glass-card p-5 rounded-xl border border-amber-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-amber-400">🔐 Manajemen Akun User &amp; Ganti PIN 6 Digit</h2>
+            <p class="text-xs text-slate-400">Area khusus Manager terotorisasi. Kelola hak akses kasir/manager dan perbarui PIN keamanan.</p>
+          </div>
+          <button onclick="lockAndExitUserTab()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold">
+            🔒 Kunci &amp; Tutup Menu User
+          </button>
+        </div>
+
+        <!-- FORM TAMBAH USER BARU -->
+        <form id="formAddUser" autocomplete="off" class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs mb-6 bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+          <input type="text" id="usrNewUsername" placeholder="Username baru (tanpa spasi)" autocomplete="off" required
+            class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white lowercase" />
+          <input type="password" id="usrNewPin" placeholder="PIN 6 Digit Angka" maxlength="6" pattern="\d{6}" inputmode="numeric" autocomplete="new-password" required
+            class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white tracking-widest" />
+          <input type="text" id="usrNewNama" placeholder="Nama Lengkap Staf" autocomplete="off" required
+            class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white" />
+          <select id="usrNewJabatan" class="p-2.5 rounded bg-slate-950 border border-slate-700 text-white">
+            <option value="Kasir">Kasir / Admin</option>
+            <option value="Manager">Manager</option>
+          </select>
+          <button type="submit" class="py-2.5 px-4 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+            + Tambah User
+          </button>
+        </form>
+
+        <!-- TABEL DAFTAR USER -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+              <tr>
+                <th class="p-3">Username</th>
+                <th class="p-3">Nama Lengkap</th>
+                <th class="p-3">Jabatan</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Aksi Pengelolaan</th>
+              </tr>
+            </thead>
+            <tbody id="tblUsersBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL PRINT PREVIEW A4 PORTRAIT INTERAKTIF -->
@@ -655,7 +696,7 @@
     </div>
   </div>
 
-  <!-- MODAL OTORISASI MANAGER (6 DIGIT PIN) -->
+  <!-- MODAL OTORISASI MANAGER (6 DIGIT PIN - KOSONG DEFAULT) -->
   <div id="managerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
     <div class="glass-card max-w-sm w-full p-6 rounded-2xl border border-amber-500/40">
       <h3 class="text-base font-bold text-amber-400">🔐 Otorisasi Manager Diperlukan</h3>
@@ -663,11 +704,13 @@
       <div class="space-y-3 text-xs">
         <div>
           <label class="text-slate-400">Username Manager</label>
-          <input type="text" id="mgrAuthUser" value="riffath" class="w-full mt-1 p-2.5 rounded bg-slate-900 border border-slate-700 text-white" />
+          <input type="text" id="mgrAuthUser" value="" placeholder="Username Manager" autocomplete="off"
+            class="w-full mt-1 p-2.5 rounded bg-slate-900 border border-slate-700 text-white" />
         </div>
         <div>
           <label class="text-slate-400">PIN Manager (6 Digit Angka)</label>
-          <input type="password" id="mgrAuthPin" maxlength="6" inputmode="numeric" placeholder="••••••" class="w-full mt-1 p-2.5 rounded bg-slate-900 border border-slate-700 text-white tracking-widest" />
+          <input type="password" id="mgrAuthPin" value="" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="new-password"
+            class="w-full mt-1 p-2.5 rounded bg-slate-900 border border-slate-700 text-white tracking-widest" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeManagerModal()" class="px-4 py-2 rounded bg-slate-800 text-slate-300">Batal</button>
@@ -694,7 +737,11 @@
     let cartItems = [];
     let pendingManagerCallback = null;
     let activePreviewInvoice = null;
-    let isSubmitting = false; // Bug #9 Fix: Anti double-submit lock
+    let isSubmitting = false;
+
+    // Sesi otorisasi aktif khusus untuk tab Kelola User & PIN
+    let userTabManagerAuth = null;
+    let cachedUsersList = [];
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -702,7 +749,6 @@
 
     const rp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    // Bug #1 Fix: Sanitasi HTML mencegah crash & XSS pada karakter kutip/kurung sudut
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -716,7 +762,6 @@
       return (appState.transaksi || []).find(t => String(t.noTransaksi) === String(noTrx));
     }
 
-    // Bug #2 Fix: Header text/plain anti CORS preflight + safe text parsing
     async function callApi(payload) {
       document.getElementById("loadingBar").classList.remove("hidden");
       try {
@@ -736,6 +781,146 @@
         return json.data;
       } finally {
         document.getElementById("loadingBar").classList.add("hidden");
+      }
+    }
+
+    /* ==================== MENU KELOLA USER & GANTI PIN (PROTEKSI MANAGER) ==================== */
+    function openProtectedUserTab() {
+      requestManagerApproval("Verifikasi akun & PIN 6 digit Manager untuk membuka menu Kelola User & Ganti PIN:", async (auth) => {
+        try {
+          const users = await callApi({ action: "getUsers", auth });
+          userTabManagerAuth = auth;
+          cachedUsersList = users;
+          renderUsersTable();
+          switchTab("users");
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    function lockAndExitUserTab() {
+      userTabManagerAuth = null;
+      cachedUsersList = [];
+      document.getElementById("tblUsersBody").innerHTML = "";
+      switchTab("dashboard");
+    }
+
+    function renderUsersTable() {
+      document.getElementById("tblUsersBody").innerHTML = cachedUsersList.map(u => {
+        const safeUser = escapeHtml(u.username);
+        const isAktif = u.status === "Aktif";
+        return `
+          <tr class="hover:bg-slate-900/60">
+            <td class="p-3 font-bold text-cyan-300">${safeUser}</td>
+            <td class="p-3">${escapeHtml(u.namaLengkap)}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.jabatan === 'Manager' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-300'}">
+                ${escapeHtml(u.jabatan)}
+              </span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isAktif ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${escapeHtml(u.status)}
+              </span>
+            </td>
+            <td class="p-3 flex flex-wrap gap-1.5">
+              <button data-user="${safeUser}" onclick="handleChangeUserPin(this.dataset.user)"
+                class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">
+                🔑 Ganti PIN
+              </button>
+              <button data-user="${safeUser}" onclick="handleToggleUserStatus(this.dataset.user)"
+                class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">
+                ${isAktif ? "Nonaktifkan" : "Aktifkan"}
+              </button>
+              <button data-user="${safeUser}" onclick="handleDeleteUser(this.dataset.user)"
+                class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold">
+                🗑️ Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("formAddUser").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir. Buka ulang menu Kelola User.");
+      const username = document.getElementById("usrNewUsername").value.trim().toLowerCase();
+      const password = document.getElementById("usrNewPin").value.trim();
+      const namaLengkap = document.getElementById("usrNewNama").value.trim();
+      const jabatan = document.getElementById("usrNewJabatan").value;
+
+      if (!/^\d{6}$/.test(password)) {
+        return alert("PIN wajib berupa 6 digit angka!");
+      }
+
+      try {
+        cachedUsersList = await callApi({
+          action: "addUser",
+          data: { username, password, namaLengkap, jabatan },
+          auth: userTabManagerAuth
+        });
+        e.target.reset();
+        renderUsersTable();
+        alert(`User '${username}' (${jabatan}) berhasil ditambahkan!`);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    async function handleChangeUserPin(targetUsername) {
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir.");
+      const newPin = prompt(`Masukkan PIN baru (6 digit angka) untuk user '${targetUsername}':`);
+      if (newPin === null) return;
+      if (!/^\d{6}$/.test(newPin.trim())) {
+        return alert("Gagal: PIN harus berupa 6 digit angka!");
+      }
+      try {
+        cachedUsersList = await callApi({
+          action: "updateUserPin",
+          targetUsername,
+          newPin: newPin.trim(),
+          auth: userTabManagerAuth
+        });
+        // Jika Manager mengubah PIN-nya sendiri saat ini, perbarui auth in-memory
+        if (userTabManagerAuth.managerUser.toLowerCase() === targetUsername.toLowerCase()) {
+          userTabManagerAuth.managerPin = newPin.trim();
+        }
+        renderUsersTable();
+        alert(`PIN untuk user '${targetUsername}' berhasil diperbarui!`);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function handleToggleUserStatus(targetUsername) {
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir.");
+      try {
+        cachedUsersList = await callApi({
+          action: "toggleUserStatus",
+          targetUsername,
+          auth: userTabManagerAuth
+        });
+        renderUsersTable();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function handleDeleteUser(targetUsername) {
+      if (!userTabManagerAuth) return alert("Sesi otorisasi Manager berakhir.");
+      if (!confirm(`Yakin ingin menghapus permanen user '${targetUsername}'?`)) return;
+      try {
+        cachedUsersList = await callApi({
+          action: "deleteUser",
+          targetUsername,
+          auth: userTabManagerAuth
+        });
+        renderUsersTable();
+        alert(`User '${targetUsername}' berhasil dihapus.`);
+      } catch (err) {
+        alert(err.message);
       }
     }
 
@@ -1008,6 +1193,8 @@
       try {
         const user = await callApi({ action: "login", username, password });
         currentUser = user;
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("userBadgeName").textContent = user.namaLengkap;
         document.getElementById("userBadgeRole").textContent = `Jabatan: ${user.jabatan}`;
@@ -1022,28 +1209,41 @@
 
     function logout() {
       currentUser = null;
+      userTabManagerAuth = null;
+      cachedUsersList = [];
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      switchTab("dashboard");
       document.getElementById("loginScreen").classList.remove("hidden");
     }
 
     function requestManagerApproval(description, callback) {
       document.getElementById("managerModalDesc").textContent = description;
+      document.getElementById("mgrAuthUser").value = "";
       document.getElementById("mgrAuthPin").value = "";
       pendingManagerCallback = callback;
       const modal = document.getElementById("managerModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      setTimeout(() => document.getElementById("mgrAuthUser").focus(), 50);
     }
 
     function closeManagerModal() {
       const modal = document.getElementById("managerModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      document.getElementById("mgrAuthUser").value = "";
+      document.getElementById("mgrAuthPin").value = "";
       pendingManagerCallback = null;
     }
 
     function confirmManagerAuth() {
       const managerUser = document.getElementById("mgrAuthUser").value.trim();
       const managerPin = document.getElementById("mgrAuthPin").value.trim();
+      if (!managerUser) {
+        alert("Username Manager wajib diisi!");
+        return;
+      }
       if (!/^\d{6}$/.test(managerPin)) {
         alert("PIN Manager wajib 6 digit angka!");
         return;
@@ -1053,7 +1253,7 @@
       if (cb) cb({ managerUser, managerPin, executor: currentUser.username });
     }
 
-    /* ==================== LOAD & RENDER DATA (BUG #1 FIX: NO INLINE JSON) ==================== */
+    /* ==================== LOAD & RENDER DATA ==================== */
     async function refreshAllData() {
       try {
         appState = await callApi({ action: "init" });
@@ -1077,7 +1277,6 @@
       const lowStockItems = appState.stokSummary.filter(s => s.totalStok < 5);
       document.getElementById("statLowStock").textContent = `${lowStockItems.length} Item`;
 
-      // Render Transaksi Selesai Hari Ini
       const todayInvoices = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.tanggal === appState.todayStr);
       document.getElementById("tblTodayBody").innerHTML = todayInvoices.length
         ? todayInvoices.map(t => {
@@ -1111,7 +1310,6 @@
         }).join("")
         : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Belum ada invoice selesai hari ini.</td></tr>`;
 
-      // Render SPK Aktif
       const spkList = appState.transaksi.filter(t => t.tahap === "ESTIMASI/SPK");
       document.getElementById("tblSpkBody").innerHTML = spkList.length
         ? spkList.map(s => {
@@ -1136,7 +1334,6 @@
         }).join("")
         : `<tr><td colspan="6" class="p-4 text-center text-slate-500">Tidak ada SPK menunggu konversi.</td></tr>`;
 
-      // Dropdown Mekanik & Stok
       document.getElementById("posMekanik").innerHTML = appState.mekanik.map(m =>
         `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} (${escapeHtml(m.spesialisasi)})</option>`
       ).join("");
@@ -1148,7 +1345,6 @@
           </option>`
         ).join("");
 
-      // Render Stok Summary (Peringatan < 5)
       document.getElementById("tblStokSummaryBody").innerHTML = appState.stokSummary.map(s => {
         const isLow = s.totalStok < 5;
         return `
@@ -1166,7 +1362,6 @@
         `;
       }).join("");
 
-      // Render Batch FIFO
       document.getElementById("tblBatchBody").innerHTML = appState.batches.map(b => {
         const safeBatch = escapeHtml(b.batchId);
         return `
@@ -1188,7 +1383,6 @@
         `;
       }).join("");
 
-      // Render Rekap Bulanan
       document.getElementById("tblRekapBulananBody").innerHTML = (appState.recap.rekapBulanan || []).map(r => `
         <tr>
           <td class="p-3 font-bold text-cyan-300">${escapeHtml(r.bulan)}</td>
@@ -1201,7 +1395,6 @@
         </tr>
       `).join("");
 
-      // Render Piutang
       const piutangList = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.sisaPiutang > 0);
       document.getElementById("tblPiutangBody").innerHTML = piutangList.length
         ? piutangList.map(p => {
@@ -1231,7 +1424,6 @@
         }).join("")
         : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Semua invoice lunas! Tidak ada piutang aktif.</td></tr>`;
 
-      // Render Mekanik
       document.getElementById("tblMekanikBody").innerHTML = appState.mekanik.map(m => `
         <tr>
           <td class="p-3 font-mono">${escapeHtml(m.id)}</td>
@@ -1307,7 +1499,6 @@
       renderFilteredReport();
     }
 
-    // Bug #8 Fix: Ekspor CSV aman menggunakan Blob + URL.createObjectURL
     function exportFilteredReportCsv() {
       const list = getFilteredInvoices();
       if (!list.length) return alert("Tidak ada data pada rentang tanggal tersebut untuk diekspor!");
@@ -1340,6 +1531,10 @@
     }
 
     function switchTab(tabId) {
+      if (tabId !== "users" && userTabManagerAuth) {
+        userTabManagerAuth = null;
+        cachedUsersList = [];
+      }
       document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
       document.getElementById("tab-" + tabId).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -1454,7 +1649,6 @@
       recalculateTotals();
     }
 
-    // Bug #6 Fix: Hitung uangDiterima, efektifDibayar (maksimal Grand Total), kembalian & sisaPiutang
     function getComputedTotals() {
       const subtotal = cartItems.reduce((sum, it) => sum + it.subtotal, 0);
       const diskonTipe = document.getElementById("diskonTipe").value;
@@ -1500,7 +1694,6 @@
       document.getElementById("lblSisaPiutang").textContent = rp(t.sisaPiutang);
     }
 
-    // Bug #7 Fix: Sinkronisasi penuh metode pembayaran & input saat konversi SPK
     function convertSpkByNo(noSpk) {
       const spk = findTrxByNo(noSpk);
       if (!spk) return alert("Data SPK tidak ditemukan.");
