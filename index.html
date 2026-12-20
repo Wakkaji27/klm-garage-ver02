@@ -28,6 +28,11 @@
     .neon-glow {
       box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
     }
+    /* Pastikan ikon kalender putih kontras di tema gelap */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
     .a4-sheet-preview {
       width: 210mm;
       min-height: 297mm;
@@ -100,7 +105,7 @@
               KLM <span class="text-cyan-400">GARAGE</span>
             </h1>
             <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              PRO ERP v3.5
+              PRO ERP v3.6
             </span>
           </div>
           <p class="text-xs text-slate-400">Next-Gen Auto Service, FIFO Sparepart &amp; Digital Billing</p>
@@ -390,11 +395,21 @@
               </div>
             </div>
 
-            <!-- INPUT TANGGAL JATUH TEMPO (OTOMATIS AKTIF SAAT SISA PIUTANG > 0) -->
-            <div id="dueDateFieldWrapper" class="hidden pt-1 border-t border-slate-800">
-              <label class="text-amber-300 font-semibold block">📅 Tanggal Jatuh Tempo Piutang *</label>
-              <input type="date" id="posJatuhTempo" class="w-full mt-1 p-2 rounded bg-slate-950 border border-amber-500/50 text-white" />
-              <p class="text-[11px] text-slate-400 mt-1">Wajib diisi jika pembayaran kurang dari Grand Total (DP / Tempo).</p>
+            <!-- INPUT KALENDER TANGGAL JATUH TEMPO (MUNCUL & WAJIB DIISI SAAT ADA PIUTANG) -->
+            <div id="dueDateFieldWrapper" class="hidden p-3 rounded-lg bg-amber-950/35 border border-amber-500/60 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="posJatuhTempo" class="text-amber-300 font-bold flex items-center gap-1.5">
+                  📅 Tanggal Jatuh Tempo Piutang <span class="text-rose-400">* (Wajib Diisi)</span>
+                </label>
+                <button type="button" onclick="openDueDateCalendar()" class="text-[11px] text-cyan-300 underline hover:text-cyan-200">
+                  Buka Kalender
+                </button>
+              </div>
+              <input type="date" id="posJatuhTempo" onclick="openDueDateCalendar()"
+                class="w-full p-2.5 rounded-lg bg-slate-950 border border-amber-400 text-white font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <p class="text-[11px] text-amber-200/80">
+                Terdeteksi sisa piutang sebesar <strong id="lblPiutangInline">Rp 0</strong>. Pilih tanggal jatuh tempo pada kalender di atas sebelum menyimpan.
+              </p>
             </div>
           </div>
         </div>
@@ -781,13 +796,17 @@
 
     const rp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    function getDefaultDueDateStr(baseDateStr, addDays = 7) {
-      const base = baseDateStr ? new Date(baseDateStr + "T00:00:00") : new Date();
-      base.setDate(base.getDate() + addDays);
-      const y = base.getFullYear();
-      const m = String(base.getMonth() + 1).padStart(2, "0");
-      const d = String(base.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+    function openDueDateCalendar() {
+      const el = document.getElementById("posJatuhTempo");
+      if (el && typeof el.showPicker === "function") {
+        try {
+          el.showPicker();
+        } catch (e) {
+          el.focus();
+        }
+      } else if (el) {
+        el.focus();
+      }
     }
 
     function escapeHtml(str) {
@@ -1325,8 +1344,8 @@
           document.getElementById("filterDateStart").value = appState.todayStr.slice(0, 7) + "-01";
           document.getElementById("filterDateEnd").value = appState.todayStr;
         }
-        if (!document.getElementById("posJatuhTempo").value && appState.todayStr) {
-          document.getElementById("posJatuhTempo").value = getDefaultDueDateStr(appState.todayStr, 7);
+        if (appState.todayStr) {
+          document.getElementById("posJatuhTempo").min = appState.todayStr;
         }
         renderAll();
       } catch (err) {
@@ -1345,7 +1364,6 @@
       const overdueTotal = Number(appState.recap.totalPiutangJatuhTempo || 0);
       document.getElementById("statPiutangOverdue").textContent = `${rp(overdueTotal)} (${overdueCount})`;
 
-      // Banner Notifikasi Piutang Jatuh Tempo
       const banner = document.getElementById("overdueBanner");
       if (overdueCount > 0) {
         document.getElementById("overdueBannerText").innerHTML =
@@ -1477,7 +1495,6 @@
         </tr>
       `).join("");
 
-      // Render Daftar Piutang (Prioritaskan yang Jatuh Tempo di urutan paling atas)
       const piutangList = appState.transaksi
         .filter(t => t.tahap === "INVOICE" && t.sisaPiutang > 0)
         .sort((a, b) => (b.isJatuhTempo ? 1 : 0) - (a.isJatuhTempo ? 1 : 0));
@@ -1788,16 +1805,19 @@
       document.getElementById("lblKembalian").textContent = rp(t.kembalian);
       document.getElementById("lblSisaPiutang").textContent = rp(t.sisaPiutang);
 
-      // Tampilkan kolom Tanggal Jatuh Tempo otomatis saat tahap INVOICE & sisaPiutang > 0
+      // Tampilkan input kalender Tanggal Jatuh Tempo HANYA saat tahap INVOICE & sisaPiutang > 0
       const dueWrap = document.getElementById("dueDateFieldWrapper");
       const dueInput = document.getElementById("posJatuhTempo");
+      const piutangInline = document.getElementById("lblPiutangInline");
+
       if (tahap === "INVOICE" && t.sisaPiutang > 0) {
         dueWrap.classList.remove("hidden");
-        if (!dueInput.value) {
-          dueInput.value = getDefaultDueDateStr(appState.todayStr, 7);
-        }
+        dueInput.required = true;
+        if (piutangInline) piutangInline.textContent = rp(t.sisaPiutang);
       } else {
         dueWrap.classList.add("hidden");
+        dueInput.required = false;
+        dueInput.value = "";
       }
     }
 
@@ -1821,7 +1841,7 @@
       document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
-      document.getElementById("posJatuhTempo").value = getDefaultDueDateStr(appState.todayStr, 7);
+      document.getElementById("posJatuhTempo").value = "";
       handlePaymentMethodChange();
       cartItems = (spk.items || []).map(it => ({ ...it }));
       renderCart();
@@ -1837,7 +1857,7 @@
       document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
-      document.getElementById("posJatuhTempo").value = getDefaultDueDateStr(appState.todayStr, 7);
+      document.getElementById("posJatuhTempo").value = "";
       handlePaymentMethodChange();
       cartItems = [];
       renderCart();
@@ -1871,7 +1891,9 @@
 
       const totals = getComputedTotals();
       if (tahap === "INVOICE" && totals.sisaPiutang > 0 && !tanggalJatuhTempo) {
-        return alert("Harap isi Tanggal Jatuh Tempo untuk transaksi piutang / DP / tempo!");
+        alert("Transaksi memiliki sisa piutang! Silakan pilih Tanggal Jatuh Tempo melalui kalender terlebih dahulu.");
+        openDueDateCalendar();
+        return;
       }
 
       const payloadData = {
@@ -1915,7 +1937,7 @@
         return;
       }
 
-      // Mode SIMPAN & CETAK: tanpa PIN Manager jika tidak ada diskon; WAJIB PIN Manager jika ada diskon (nominal/persen)
+      // Mode SIMPAN & CETAK: langsung simpan tanpa PIN Manager jika tanpa diskon; WAJIB PIN Manager jika ada diskon (nominal/persen)
       const executeSave = async (managerAuth = null) => {
         setSubmitButtonsDisabled(true);
         try {
