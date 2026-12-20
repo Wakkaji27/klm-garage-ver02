@@ -76,7 +76,7 @@
           <input type="password" id="loginPass" value="123456" maxlength="6" pattern="\d{6}" inputmode="numeric" required
             class="w-full mt-1 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white tracking-widest focus:border-cyan-400 focus:outline-none" />
         </div>
-        <button type="submit"
+        <button type="submit" id="btnLoginSubmit"
           class="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-slate-950 transition shadow-lg">
           MASUK SISTEM
         </button>
@@ -98,7 +98,7 @@
               KLM <span class="text-cyan-400">GARAGE</span>
             </h1>
             <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              PRO ERP v2.6
+              PRO ERP v3.0
             </span>
           </div>
           <p class="text-xs text-slate-400">Next-Gen Auto Service, FIFO Sparepart &amp; Digital Billing</p>
@@ -378,7 +378,11 @@
           <div class="space-y-1 text-xs">
             <div>Subtotal: <strong id="lblSubtotal">Rp 0</strong> | Diskon: <strong id="lblDiskon" class="text-rose-400">Rp 0</strong> | PPN: <strong id="lblPpn">Rp 0</strong></div>
             <div class="text-lg font-bold text-cyan-400">GRAND TOTAL: <span id="lblGrandTotal">Rp 0</span></div>
-            <div>Total Dibayar: <strong id="lblTotalDibayar" class="text-emerald-400">Rp 0</strong> | Sisa Piutang (DP/Tempo): <strong id="lblSisaPiutang" class="text-amber-400">Rp 0</strong></div>
+            <div>
+              Uang Diterima: <strong id="lblTotalDibayar" class="text-emerald-400">Rp 0</strong>
+              | Kembalian: <strong id="lblKembalian" class="text-sky-400">Rp 0</strong>
+              | Sisa Piutang: <strong id="lblSisaPiutang" class="text-amber-400">Rp 0</strong>
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-2.5">
@@ -386,12 +390,12 @@
               class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-xs">
               👁️ Preview Invoice
             </button>
-            <button type="button" onclick="submitTransaction('SAVE_AND_PRINT')"
-              class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs shadow-lg">
+            <button type="button" id="btnSaveAndPrint" onclick="submitTransaction('SAVE_AND_PRINT')"
+              class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-lg">
               💾 Simpan &amp; Cetak
             </button>
-            <button type="button" onclick="submitTransaction('PRINT_ONLY')"
-              class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg">
+            <button type="button" id="btnPrintOnly" onclick="submitTransaction('PRINT_ONLY')"
+              class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-lg">
               🖨️ Cetak Saja (2 Lembar - PIN Manager)
             </button>
           </div>
@@ -646,7 +650,6 @@
       </div>
     </div>
 
-    <!-- KANVAS PREVIEW KERTAS A4 -->
     <div id="previewScrollContainer" class="flex-1 overflow-auto p-4 md:p-8 bg-slate-900/80">
       <div id="previewPaperWrapper"></div>
     </div>
@@ -691,6 +694,7 @@
     let cartItems = [];
     let pendingManagerCallback = null;
     let activePreviewInvoice = null;
+    let isSubmitting = false; // Bug #9 Fix: Anti double-submit lock
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -698,14 +702,36 @@
 
     const rp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
+    // Bug #1 Fix: Sanitasi HTML mencegah crash & XSS pada karakter kutip/kurung sudut
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function findTrxByNo(noTrx) {
+      return (appState.transaksi || []).find(t => String(t.noTransaksi) === String(noTrx));
+    }
+
+    // Bug #2 Fix: Header text/plain anti CORS preflight + safe text parsing
     async function callApi(payload) {
       document.getElementById("loadingBar").classList.remove("hidden");
       try {
         const res = await fetch(GAS_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const json = await res.json();
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Respons server Google Apps Script tidak valid (pastikan deployment Web App diatur ke 'Anyone').");
+        }
         if (!json.success) throw new Error(json.error || "Terjadi kesalahan server");
         return json.data;
       } finally {
@@ -716,6 +742,8 @@
     /* ==================== PRINT PREVIEW & GENERATOR HTML A4 ==================== */
     function buildInvoiceA4Html(inv, twoPages) {
       const docTitle = inv.tahap === "ESTIMASI/SPK" ? "ESTIMASI / SPK" : "INVOICE SERVIS";
+      const kembalian = Number(inv.kembalian || Math.max(0, ((Number(inv.nominalTunai) || 0) + (Number(inv.nominalNonTunai) || 0)) - (Number(inv.grandTotal) || 0)));
+
       const renderSheet = (copyLabel) => `
         <div style="padding: 15mm; font-family: Arial, Helvetica, sans-serif; color: #0f172a; page-break-after: ${twoPages ? 'always' : 'auto'};">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;">
@@ -724,23 +752,23 @@
               <p style="margin:3px 0 0 0; font-size:11px; color:#475569;">Auto Repair, Maintenance &amp; Sparepart Specialist</p>
             </div>
             <div style="text-align:right; font-size:11px;">
-              <strong style="font-size:16px; color:#0284c7;">${docTitle}</strong><br/>
-              <strong>${inv.noTransaksi}</strong><br/>
-              <span style="color:#64748b;">Tanggal: ${inv.tanggal} ${inv.jam || ""} | ${copyLabel}</span>
+              <strong style="font-size:16px; color:#0284c7;">${escapeHtml(docTitle)}</strong><br/>
+              <strong>${escapeHtml(inv.noTransaksi)}</strong><br/>
+              <span style="color:#64748b;">Tanggal: ${escapeHtml(inv.tanggal)} ${escapeHtml(inv.jam || "")} | ${escapeHtml(copyLabel)}</span>
             </div>
           </div>
 
           <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:14px; background:#f8fafc; padding:10px 12px; border:1px solid #e2e8f0; border-radius:6px;">
             <div style="line-height:1.6;">
               <strong>DATA PELANGGAN:</strong><br/>
-              Nama: ${inv.namaPelanggan}<br/>
-              No. WA: ${inv.noWa}<br/>
-              Mekanik: ${inv.namaMekanik}
+              Nama: ${escapeHtml(inv.namaPelanggan)}<br/>
+              No. WA: ${escapeHtml(inv.noWa)}<br/>
+              Mekanik: ${escapeHtml(inv.namaMekanik)}
             </div>
             <div style="text-align:right; line-height:1.6;">
               <strong>DATA KENDARAAN:</strong><br/>
-              No. Polisi: <strong>${inv.nomorPolisi}</strong><br/>
-              Merek/Tipe: ${inv.merekTipe} (${inv.tahunMobil})<br/>
+              No. Polisi: <strong>${escapeHtml(inv.nomorPolisi)}</strong><br/>
+              Merek/Tipe: ${escapeHtml(inv.merekTipe)} (${escapeHtml(inv.tahunMobil)})<br/>
               Odometer: ${Number(inv.kilometer || 0).toLocaleString("id-ID")} KM
             </div>
           </div>
@@ -760,9 +788,9 @@
               ${(inv.items || []).map((it, idx) => `
                 <tr style="border-bottom:1px solid #cbd5e1;">
                   <td style="padding:6px;">${idx + 1}</td>
-                  <td style="padding:6px;">${it.tipe}</td>
-                  <td style="padding:6px;">${it.namaItem}</td>
-                  <td style="padding:6px; text-align:center;">${it.qty}</td>
+                  <td style="padding:6px;">${escapeHtml(it.tipe)}</td>
+                  <td style="padding:6px;">${escapeHtml(it.namaItem)}</td>
+                  <td style="padding:6px; text-align:center;">${Number(it.qty)}</td>
                   <td style="padding:6px; text-align:right;">${rp(it.harga)}</td>
                   <td style="padding:6px; text-align:right;">${rp(it.subtotal)}</td>
                 </tr>
@@ -772,16 +800,17 @@
 
           <div style="display:flex; justify-content:space-between; align-items:flex-start; font-size:11px; gap:16px;">
             <div style="width:55%; border:1px solid #cbd5e1; padding:10px; border-radius:6px; line-height:1.6;">
-              <strong>STATUS PEMBAYARAN: ${String(inv.statusPiutang || "Lunas").toUpperCase()}</strong><br/>
-              Metode Bayar: ${inv.metodeBayar || "-"}<br/>
+              <strong>STATUS PEMBAYARAN: ${escapeHtml(String(inv.statusPiutang || "Lunas").toUpperCase())}</strong><br/>
+              Metode Bayar: ${escapeHtml(inv.metodeBayar || "-")}<br/>
               Tunai: ${rp(inv.nominalTunai)} | Non-Tunai: ${rp(inv.nominalNonTunai)}<br/>
               Total Dibayar: <strong>${rp(inv.totalDibayar)}</strong><br/>
+              ${kembalian > 0 ? `Kembalian: <strong style="color:#059669;">${rp(kembalian)}</strong><br/>` : ""}
               Sisa Piutang / Tempo: <strong style="color:#dc2626;">${rp(inv.sisaPiutang)}</strong>
             </div>
             <div style="width:42%; line-height:1.8;">
               <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>${rp(inv.subtotal)}</span></div>
               <div style="display:flex; justify-content:space-between;"><span>Diskon Total:</span><span>- ${rp(inv.diskonNominal)}</span></div>
-              <div style="display:flex; justify-content:space-between;"><span>Pajak (PPN ${inv.ppnPersen || 0}%):</span><span>${rp(inv.ppnNominal)}</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>Pajak (PPN ${Number(inv.ppnPersen || 0)}%):</span><span>${rp(inv.ppnNominal)}</span></div>
               <div style="display:flex; justify-content:space-between; border-top:2px solid #0f172a; margin-top:4px; padding-top:4px; font-weight:bold; font-size:13px;">
                 <span>GRAND TOTAL:</span><span>${rp(inv.grandTotal)}</span>
               </div>
@@ -789,9 +818,9 @@
           </div>
 
           <div style="display:flex; justify-content:space-between; margin-top:45px; font-size:11px; text-align:center;">
-            <div style="width:30%;">Hormat Kami,<br/><br/><br/><br/>( ${inv.kasir || currentUser?.username || "Admin KLM Garage"} )</div>
-            <div style="width:30%;">Mekanik,<br/><br/><br/><br/>( ${inv.namaMekanik} )</div>
-            <div style="width:30%;">Pelanggan,<br/><br/><br/><br/>( ${inv.namaPelanggan} )</div>
+            <div style="width:30%;">Hormat Kami,<br/><br/><br/><br/>( ${escapeHtml(inv.kasir || currentUser?.username || "Admin KLM Garage")} )</div>
+            <div style="width:30%;">Mekanik,<br/><br/><br/><br/>( ${escapeHtml(inv.namaMekanik)} )</div>
+            <div style="width:30%;">Pelanggan,<br/><br/><br/><br/>( ${escapeHtml(inv.namaPelanggan)} )</div>
           </div>
 
           <div style="margin-top:28px; text-align:center; font-size:9px; color:#64748b; border-top:1px dashed #cbd5e1; padding-top:8px;">
@@ -804,6 +833,12 @@
         sheet1: renderSheet("LEMBAR 1 - PELANGGAN"),
         sheet2: renderSheet("LEMBAR 2 - ARSIP BENGKEL")
       };
+    }
+
+    function openPrintPreviewByNo(noTrx, twoPages = false) {
+      const inv = findTrxByNo(noTrx);
+      if (!inv) return alert("Data transaksi tidak ditemukan.");
+      openPrintPreview(inv, twoPages);
     }
 
     function openPrintPreview(inv, twoPages = false) {
@@ -896,6 +931,12 @@
       openPrintPreview(draftInv, false);
     }
 
+    function printInvoiceByNo(noTrx, twoPages = false) {
+      const inv = findTrxByNo(noTrx);
+      if (!inv) return alert("Data transaksi tidak ditemukan.");
+      printInvoiceA4(inv, twoPages);
+    }
+
     function printInvoiceA4(inv, twoPages) {
       const sheets = buildInvoiceA4Html(inv, twoPages);
       const area = document.getElementById("printArea");
@@ -906,6 +947,12 @@
     }
 
     /* ==================== KIRIM INVOICE & LINK PDF KE WHATSAPP ==================== */
+    function sendInvoiceWaByNo(noTrx) {
+      const trx = findTrxByNo(noTrx);
+      if (!trx) return alert("Data transaksi tidak ditemukan.");
+      sendInvoiceToWhatsApp(trx);
+    }
+
     function sendInvoiceToWhatsApp(trx) {
       let cleanWa = String(trx.noWa || "").replace(/\D/g, "");
       if (cleanWa.startsWith("0")) {
@@ -951,6 +998,11 @@
     /* ==================== AUTH ==================== */
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true;
+
       const username = document.getElementById("loginUser").value.trim();
       const password = document.getElementById("loginPass").value.trim();
       try {
@@ -962,6 +1014,9 @@
         await refreshAllData();
       } catch (err) {
         alert(err.message);
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
       }
     });
 
@@ -998,7 +1053,7 @@
       if (cb) cb({ managerUser, managerPin, executor: currentUser.username });
     }
 
-    /* ==================== LOAD & RENDER DATA ==================== */
+    /* ==================== LOAD & RENDER DATA (BUG #1 FIX: NO INLINE JSON) ==================== */
     async function refreshAllData() {
       try {
         appState = await callApi({ action: "init" });
@@ -1022,68 +1077,74 @@
       const lowStockItems = appState.stokSummary.filter(s => s.totalStok < 5);
       document.getElementById("statLowStock").textContent = `${lowStockItems.length} Item`;
 
-      // Render Transaksi Selesai Hari Ini + Tombol Print Preview & Kirim WA
+      // Render Transaksi Selesai Hari Ini
       const todayInvoices = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.tanggal === appState.todayStr);
       document.getElementById("tblTodayBody").innerHTML = todayInvoices.length
-        ? todayInvoices.map(t => `
-          <tr class="hover:bg-slate-900/60">
-            <td class="p-3"><input type="checkbox" class="chk-del-trx" value="${t.noTransaksi}" /></td>
-            <td class="p-3 font-bold text-cyan-300">${t.noTransaksi}</td>
-            <td class="p-3"><strong>${t.namaPelanggan}</strong><br/><span class="text-slate-400">${t.nomorPolisi} - ${t.merekTipe}</span></td>
-            <td class="p-3">${t.namaMekanik}</td>
-            <td class="p-3 text-right font-bold">${rp(t.grandTotal)}</td>
-            <td class="p-3">${t.metodeBayar}</td>
-            <td class="p-3">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.statusPiutang === 'Lunas' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                ${t.statusPiutang}
-              </span>
-            </td>
-            <td class="p-3 flex flex-wrap gap-1">
-              <button onclick='openPrintPreview(${JSON.stringify(t)}, false)' class="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">
-                👁️ Preview
-              </button>
-              <button onclick='printInvoiceA4(${JSON.stringify(t)}, false)' class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">
-                🖨️ Cetak
-              </button>
-              <button onclick='sendInvoiceToWhatsApp(${JSON.stringify(t)})' class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">
-                📲 WA
-              </button>
-            </td>
-          </tr>
-        `).join("")
+        ? todayInvoices.map(t => {
+          const safeNo = escapeHtml(t.noTransaksi);
+          return `
+            <tr class="hover:bg-slate-900/60">
+              <td class="p-3"><input type="checkbox" class="chk-del-trx" value="${safeNo}" /></td>
+              <td class="p-3 font-bold text-cyan-300">${safeNo}</td>
+              <td class="p-3"><strong>${escapeHtml(t.namaPelanggan)}</strong><br/><span class="text-slate-400">${escapeHtml(t.nomorPolisi)} - ${escapeHtml(t.merekTipe)}</span></td>
+              <td class="p-3">${escapeHtml(t.namaMekanik)}</td>
+              <td class="p-3 text-right font-bold">${rp(t.grandTotal)}</td>
+              <td class="p-3">${escapeHtml(t.metodeBayar)}</td>
+              <td class="p-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.statusPiutang === 'Lunas' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                  ${escapeHtml(t.statusPiutang)}
+                </span>
+              </td>
+              <td class="p-3 flex flex-wrap gap-1">
+                <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">
+                  👁️ Preview
+                </button>
+                <button data-no="${safeNo}" onclick="printInvoiceByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">
+                  🖨️ Cetak
+                </button>
+                <button data-no="${safeNo}" onclick="sendInvoiceWaByNo(this.dataset.no)" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">
+                  📲 WA
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("")
         : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Belum ada invoice selesai hari ini.</td></tr>`;
 
-      // Render SPK Aktif + Tombol Preview SPK
+      // Render SPK Aktif
       const spkList = appState.transaksi.filter(t => t.tahap === "ESTIMASI/SPK");
       document.getElementById("tblSpkBody").innerHTML = spkList.length
-        ? spkList.map(s => `
-          <tr>
-            <td class="p-3 font-bold text-amber-300">${s.noTransaksi}</td>
-            <td class="p-3">${s.tanggal}</td>
-            <td class="p-3">${s.namaPelanggan} (${s.noWa})</td>
-            <td class="p-3">${s.nomorPolisi} - ${s.merekTipe} (${s.tahunMobil})</td>
-            <td class="p-3 text-right font-bold">${rp(s.grandTotal)}</td>
-            <td class="p-3 flex flex-wrap gap-1.5">
-              <button onclick='openPrintPreview(${JSON.stringify(s)}, false)' class="px-2.5 py-1.5 rounded bg-slate-800 text-cyan-300 font-semibold">
-                👁️ Preview
-              </button>
-              <button onclick='convertSpkToInvoice(${JSON.stringify(s)})' class="px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-bold">
-                Konversi ke Invoice →
-              </button>
-            </td>
-          </tr>
-        `).join("")
+        ? spkList.map(s => {
+          const safeNo = escapeHtml(s.noTransaksi);
+          return `
+            <tr>
+              <td class="p-3 font-bold text-amber-300">${safeNo}</td>
+              <td class="p-3">${escapeHtml(s.tanggal)}</td>
+              <td class="p-3">${escapeHtml(s.namaPelanggan)} (${escapeHtml(s.noWa)})</td>
+              <td class="p-3">${escapeHtml(s.nomorPolisi)} - ${escapeHtml(s.merekTipe)} (${escapeHtml(s.tahunMobil)})</td>
+              <td class="p-3 text-right font-bold">${rp(s.grandTotal)}</td>
+              <td class="p-3 flex flex-wrap gap-1.5">
+                <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2.5 py-1.5 rounded bg-slate-800 text-cyan-300 font-semibold">
+                  👁️ Preview
+                </button>
+                <button data-no="${safeNo}" onclick="convertSpkByNo(this.dataset.no)" class="px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-bold">
+                  Konversi ke Invoice →
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("")
         : `<tr><td colspan="6" class="p-4 text-center text-slate-500">Tidak ada SPK menunggu konversi.</td></tr>`;
 
       // Dropdown Mekanik & Stok
       document.getElementById("posMekanik").innerHTML = appState.mekanik.map(m =>
-        `<option value="${m.nama}">${m.nama} (${m.spesialisasi})</option>`
+        `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} (${escapeHtml(m.spesialisasi)})</option>`
       ).join("");
 
       document.getElementById("itemSelectStok").innerHTML = `<option value="">-- Pilih Sparepart dari Stok --</option>` +
         appState.stokSummary.map(s =>
-          `<option value="${s.kodeItem}" data-nama="${s.namaItem}" data-harga="${s.hargaJual}" data-stok="${s.totalStok}">
-            [${s.kodeItem}] ${s.namaItem} (Sisa: ${s.totalStok}) - ${rp(s.hargaJual)}
+          `<option value="${escapeHtml(s.kodeItem)}" data-nama="${escapeHtml(s.namaItem)}" data-harga="${s.hargaJual}" data-stok="${s.totalStok}">
+            [${escapeHtml(s.kodeItem)}] ${escapeHtml(s.namaItem)} (Sisa: ${s.totalStok}) - ${rp(s.hargaJual)}
           </option>`
         ).join("");
 
@@ -1092,8 +1153,8 @@
         const isLow = s.totalStok < 5;
         return `
           <tr class="${isLow ? 'bg-rose-950/30' : ''}">
-            <td class="p-3 font-bold">${s.kodeItem}</td>
-            <td class="p-3">${s.namaItem}</td>
+            <td class="p-3 font-bold">${escapeHtml(s.kodeItem)}</td>
+            <td class="p-3">${escapeHtml(s.namaItem)}</td>
             <td class="p-3 text-center font-bold ${isLow ? 'text-rose-400' : 'text-emerald-400'}">${s.totalStok}</td>
             <td class="p-3 text-right">${rp(s.hargaJual)}</td>
             <td class="p-3">
@@ -1106,28 +1167,31 @@
       }).join("");
 
       // Render Batch FIFO
-      document.getElementById("tblBatchBody").innerHTML = appState.batches.map(b => `
-        <tr>
-          <td class="p-3 font-mono text-[11px]">${b.batchId}</td>
-          <td class="p-3 text-slate-400">${new Date(b.timestamp).toLocaleString("id-ID")}</td>
-          <td class="p-3 font-bold">${b.kodeItem}</td>
-          <td class="p-3">${b.namaItem}</td>
-          <td class="p-3 text-center">${b.qtyMasuk}</td>
-          <td class="p-3 text-center font-bold text-cyan-300">${b.qtySisa}</td>
-          <td class="p-3 text-right text-slate-400">${rp(b.hargaBeli)}</td>
-          <td class="p-3 text-right">${rp(b.hargaJual)}</td>
-          <td class="p-3">
-            <button onclick="handleDeleteStok('${b.batchId}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">
-              Hapus
-            </button>
-          </td>
-        </tr>
-      `).join("");
+      document.getElementById("tblBatchBody").innerHTML = appState.batches.map(b => {
+        const safeBatch = escapeHtml(b.batchId);
+        return `
+          <tr>
+            <td class="p-3 font-mono text-[11px]">${safeBatch}</td>
+            <td class="p-3 text-slate-400">${new Date(b.timestamp).toLocaleString("id-ID")}</td>
+            <td class="p-3 font-bold">${escapeHtml(b.kodeItem)}</td>
+            <td class="p-3">${escapeHtml(b.namaItem)}</td>
+            <td class="p-3 text-center">${b.qtyMasuk}</td>
+            <td class="p-3 text-center font-bold text-cyan-300">${b.qtySisa}</td>
+            <td class="p-3 text-right text-slate-400">${rp(b.hargaBeli)}</td>
+            <td class="p-3 text-right">${rp(b.hargaJual)}</td>
+            <td class="p-3">
+              <button data-batch="${safeBatch}" onclick="handleDeleteStok(this.dataset.batch)" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
 
       // Render Rekap Bulanan
       document.getElementById("tblRekapBulananBody").innerHTML = (appState.recap.rekapBulanan || []).map(r => `
         <tr>
-          <td class="p-3 font-bold text-cyan-300">${r.bulan}</td>
+          <td class="p-3 font-bold text-cyan-300">${escapeHtml(r.bulan)}</td>
           <td class="p-3 text-center">${r.jumlahTrx}</td>
           <td class="p-3 text-right font-bold">${rp(r.totalOmzet)}</td>
           <td class="p-3 text-right text-amber-400">${rp(r.totalHpp)}</td>
@@ -1137,41 +1201,44 @@
         </tr>
       `).join("");
 
-      // Render Piutang + Tombol Preview
+      // Render Piutang
       const piutangList = appState.transaksi.filter(t => t.tahap === "INVOICE" && t.sisaPiutang > 0);
       document.getElementById("tblPiutangBody").innerHTML = piutangList.length
-        ? piutangList.map(p => `
-          <tr>
-            <td class="p-3 font-bold">${p.noTransaksi}</td>
-            <td class="p-3">${p.tanggal}</td>
-            <td class="p-3">${p.namaPelanggan} (${p.nomorPolisi})</td>
-            <td class="p-3 text-right">${rp(p.grandTotal)}</td>
-            <td class="p-3 text-right text-emerald-400">${rp(p.totalDibayar)}</td>
-            <td class="p-3 text-right font-bold text-rose-400">${rp(p.sisaPiutang)}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">${p.statusPiutang}</span></td>
-            <td class="p-3 flex flex-wrap gap-1">
-              <button onclick="bayarPiutang('${p.noTransaksi}', ${p.sisaPiutang})" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">
-                Terima Bayar
-              </button>
-              <button onclick='openPrintPreview(${JSON.stringify(p)}, false)' class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
-                👁️ Preview
-              </button>
-              <button onclick='sendInvoiceToWhatsApp(${JSON.stringify(p)})' class="px-2 py-1 rounded bg-slate-800 text-emerald-300 font-bold">
-                WA Tagihan
-              </button>
-            </td>
-          </tr>
-        `).join("")
+        ? piutangList.map(p => {
+          const safeNo = escapeHtml(p.noTransaksi);
+          return `
+            <tr>
+              <td class="p-3 font-bold">${safeNo}</td>
+              <td class="p-3">${escapeHtml(p.tanggal)}</td>
+              <td class="p-3">${escapeHtml(p.namaPelanggan)} (${escapeHtml(p.nomorPolisi)})</td>
+              <td class="p-3 text-right">${rp(p.grandTotal)}</td>
+              <td class="p-3 text-right text-emerald-400">${rp(p.totalDibayar)}</td>
+              <td class="p-3 text-right font-bold text-rose-400">${rp(p.sisaPiutang)}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">${escapeHtml(p.statusPiutang)}</span></td>
+              <td class="p-3 flex flex-wrap gap-1">
+                <button data-no="${safeNo}" data-sisa="${p.sisaPiutang}" onclick="bayarPiutang(this.dataset.no, Number(this.dataset.sisa))" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">
+                  Terima Bayar
+                </button>
+                <button data-no="${safeNo}" onclick="openPrintPreviewByNo(this.dataset.no, false)" class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
+                  👁️ Preview
+                </button>
+                <button data-no="${safeNo}" onclick="sendInvoiceWaByNo(this.dataset.no)" class="px-2 py-1 rounded bg-slate-800 text-emerald-300 font-bold">
+                  WA Tagihan
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("")
         : `<tr><td colspan="8" class="p-4 text-center text-slate-500">Semua invoice lunas! Tidak ada piutang aktif.</td></tr>`;
 
       // Render Mekanik
       document.getElementById("tblMekanikBody").innerHTML = appState.mekanik.map(m => `
         <tr>
-          <td class="p-3 font-mono">${m.id}</td>
-          <td class="p-3 font-bold">${m.nama}</td>
-          <td class="p-3">${m.spesialisasi}</td>
+          <td class="p-3 font-mono">${escapeHtml(m.id)}</td>
+          <td class="p-3 font-bold">${escapeHtml(m.nama)}</td>
+          <td class="p-3">${escapeHtml(m.spesialisasi)}</td>
           <td class="p-3">
-            <button onclick="handleDeleteMekanik('${m.id}', '${m.nama}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300">
+            <button data-id="${escapeHtml(m.id)}" data-nama="${escapeHtml(m.nama)}" onclick="handleDeleteMekanik(this.dataset.id, this.dataset.nama)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300">
               Hapus
             </button>
           </td>
@@ -1220,9 +1287,9 @@
             const net = t.grandTotal - (t.ppnNominal || 0);
             return `
               <tr class="hover:bg-slate-900/50">
-                <td class="p-2.5">${t.tanggal}</td>
-                <td class="p-2.5 font-bold text-cyan-300">${t.noTransaksi}</td>
-                <td class="p-2.5">${t.namaPelanggan} (${t.nomorPolisi})</td>
+                <td class="p-2.5">${escapeHtml(t.tanggal)}</td>
+                <td class="p-2.5 font-bold text-cyan-300">${escapeHtml(t.noTransaksi)}</td>
+                <td class="p-2.5">${escapeHtml(t.namaPelanggan)} (${escapeHtml(t.nomorPolisi)})</td>
                 <td class="p-2.5 text-right">${rp(net)}</td>
                 <td class="p-2.5 text-right text-amber-400">${rp(t.totalHpp)}</td>
                 <td class="p-2.5 text-right font-bold text-emerald-400">${rp(t.labaKotor)}</td>
@@ -1240,30 +1307,36 @@
       renderFilteredReport();
     }
 
+    // Bug #8 Fix: Ekspor CSV aman menggunakan Blob + URL.createObjectURL
     function exportFilteredReportCsv() {
       const list = getFilteredInvoices();
       if (!list.length) return alert("Tidak ada data pada rentang tanggal tersebut untuk diekspor!");
+      const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
       const headers = ["Tanggal", "No_Invoice", "Pelanggan", "Nomor_Polisi", "Mekanik", "Grand_Total", "PPN", "Omzet_Bersih", "HPP_FIFO", "Laba_Kotor", "Status_Piutang"];
       const rows = list.map(t => [
-        t.tanggal,
-        t.noTransaksi,
-        `"${t.namaPelanggan}"`,
-        `"${t.nomorPolisi}"`,
-        `"${t.namaMekanik}"`,
+        escCsv(t.tanggal),
+        escCsv(t.noTransaksi),
+        escCsv(t.namaPelanggan),
+        escCsv(t.nomorPolisi),
+        escCsv(t.namaMekanik),
         t.grandTotal,
         t.ppnNominal,
         t.grandTotal - t.ppnNominal,
         t.totalHpp,
         t.labaKotor,
-        t.statusPiutang
+        escCsv(t.statusPiutang)
       ].join(","));
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+
+      const csvString = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", `Laporan_Laba_Kotor_KLM_Garage_${document.getElementById("filterDateStart").value}_sd_${document.getElementById("filterDateEnd").value}.csv`);
+      link.href = url;
+      link.download = `Laporan_Laba_Kotor_KLM_Garage_${document.getElementById("filterDateStart").value}_sd_${document.getElementById("filterDateEnd").value}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
 
     function switchTab(tabId) {
@@ -1339,9 +1412,9 @@
     function renderCart() {
       document.getElementById("cartBody").innerHTML = cartItems.map((it, i) => `
         <tr>
-          <td class="p-2">${it.tipe}</td>
-          <td class="p-2 font-mono">${it.kodeItem}</td>
-          <td class="p-2">${it.namaItem}</td>
+          <td class="p-2">${escapeHtml(it.tipe)}</td>
+          <td class="p-2 font-mono">${escapeHtml(it.kodeItem)}</td>
+          <td class="p-2">${escapeHtml(it.namaItem)}</td>
           <td class="p-2 text-center">${it.qty}</td>
           <td class="p-2 text-right">${rp(it.harga)}</td>
           <td class="p-2 text-right font-bold">${rp(it.subtotal)}</td>
@@ -1381,6 +1454,7 @@
       recalculateTotals();
     }
 
+    // Bug #6 Fix: Hitung uangDiterima, efektifDibayar (maksimal Grand Total), kembalian & sisaPiutang
     function getComputedTotals() {
       const subtotal = cartItems.reduce((sum, it) => sum + it.subtotal, 0);
       const diskonTipe = document.getElementById("diskonTipe").value;
@@ -1393,10 +1467,26 @@
 
       const nominalTunai = Number(document.getElementById("nominalTunai").value || 0);
       const nominalNonTunai = Number(document.getElementById("nominalNonTunai").value || 0);
-      const totalDibayar = nominalTunai + nominalNonTunai;
+      const uangDiterima = nominalTunai + nominalNonTunai;
+      const totalDibayar = Math.min(grandTotal, uangDiterima);
+      const kembalian = Math.max(0, uangDiterima - grandTotal);
       const sisaPiutang = Math.max(0, grandTotal - totalDibayar);
 
-      return { subtotal, diskonTipe, diskonNilai, diskonNominal, ppnPersen, ppnNominal, grandTotal, nominalTunai, nominalNonTunai, totalDibayar, sisaPiutang };
+      return {
+        subtotal,
+        diskonTipe,
+        diskonNilai,
+        diskonNominal,
+        ppnPersen,
+        ppnNominal,
+        grandTotal,
+        nominalTunai,
+        nominalNonTunai,
+        uangDiterima,
+        totalDibayar,
+        kembalian,
+        sisaPiutang
+      };
     }
 
     function recalculateTotals() {
@@ -1405,11 +1495,15 @@
       document.getElementById("lblDiskon").textContent = rp(t.diskonNominal);
       document.getElementById("lblPpn").textContent = rp(t.ppnNominal);
       document.getElementById("lblGrandTotal").textContent = rp(t.grandTotal);
-      document.getElementById("lblTotalDibayar").textContent = rp(t.totalDibayar);
+      document.getElementById("lblTotalDibayar").textContent = rp(t.uangDiterima);
+      document.getElementById("lblKembalian").textContent = rp(t.kembalian);
       document.getElementById("lblSisaPiutang").textContent = rp(t.sisaPiutang);
     }
 
-    function convertSpkToInvoice(spk) {
+    // Bug #7 Fix: Sinkronisasi penuh metode pembayaran & input saat konversi SPK
+    function convertSpkByNo(noSpk) {
+      const spk = findTrxByNo(noSpk);
+      if (!spk) return alert("Data SPK tidak ditemukan.");
       switchTab("pos");
       document.getElementById("formPosTitle").textContent = `Konversi SPK (${spk.noTransaksi}) ke Invoice`;
       document.getElementById("existingSpkNo").value = spk.noTransaksi;
@@ -1421,7 +1515,14 @@
       document.getElementById("posTahun").value = spk.tahunMobil;
       document.getElementById("posKm").value = spk.kilometer;
       document.getElementById("posMekanik").value = spk.namaMekanik;
-      cartItems = spk.items.map(it => ({ ...it }));
+      document.getElementById("diskonTipe").value = spk.diskonTipe || "Nominal";
+      document.getElementById("diskonNilai").value = spk.diskonNilai || 0;
+      document.getElementById("ppnPersen").value = spk.ppnPersen !== undefined ? spk.ppnPersen : 11;
+      document.getElementById("metodeBayar").value = "Tunai";
+      document.getElementById("nominalTunai").value = 0;
+      document.getElementById("nominalNonTunai").value = 0;
+      handlePaymentMethodChange();
+      cartItems = (spk.items || []).map(it => ({ ...it }));
       renderCart();
     }
 
@@ -1430,14 +1531,25 @@
       document.getElementById("existingSpkNo").value = "";
       document.getElementById("posTahap").value = "ESTIMASI/SPK";
       ["posNama", "posWa", "posNopol", "posMerek", "posTahun", "posKm"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("diskonTipe").value = "Nominal";
       document.getElementById("diskonNilai").value = 0;
+      document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
+      handlePaymentMethodChange();
       cartItems = [];
       renderCart();
     }
 
+    function setSubmitButtonsDisabled(disabled) {
+      isSubmitting = disabled;
+      document.getElementById("btnSaveAndPrint").disabled = disabled;
+      document.getElementById("btnPrintOnly").disabled = disabled;
+    }
+
     async function submitTransaction(mode) {
+      if (isSubmitting) return;
+
       const namaPelanggan = document.getElementById("posNama").value.trim();
       const noWa = document.getElementById("posWa").value.trim();
       const nomorPolisi = document.getElementById("posNopol").value.trim().toUpperCase();
@@ -1472,6 +1584,7 @@
 
       if (mode === "PRINT_ONLY") {
         requestManagerApproval("Otorisasi Cetak Saja (2 Lembar, tanpa menyimpan transaksi ke database):", async (auth) => {
+          setSubmitButtonsDisabled(true);
           try {
             const res = await callApi({ action: "generatePrintOnlyPdf", data: payloadData, auth });
             const draftInv = {
@@ -1486,12 +1599,15 @@
             openPrintPreview(draftInv, true);
           } catch (err) {
             alert(err.message);
+          } finally {
+            setSubmitButtonsDisabled(false);
           }
         });
         return;
       }
 
       const executeSave = async (managerAuth = null) => {
+        setSubmitButtonsDisabled(true);
         try {
           const res = await callApi({
             action: "saveTransaksi",
@@ -1519,6 +1635,8 @@
           switchTab("dashboard");
         } catch (err) {
           alert(err.message);
+        } finally {
+          setSubmitButtonsDisabled(false);
         }
       };
 
@@ -1548,35 +1666,38 @@
     }
 
     /* ==================== PENCARIAN RIWAYAT NOPOL ==================== */
+    let lastNopolSearchResults = [];
+
     async function searchHistoryNopol() {
       const nopol = document.getElementById("searchNopolInput").value.trim();
       if (!nopol) return alert("Masukkan Nomor Polisi!");
       try {
         const list = await callApi({ action: "searchNopol", nopol });
+        lastNopolSearchResults = list;
         const container = document.getElementById("nopolResultContainer");
         if (!list.length) {
-          container.innerHTML = `<p class="text-xs text-slate-400">Tidak ditemukan riwayat untuk Nomor Polisi <strong>${nopol.toUpperCase()}</strong>.</p>`;
+          container.innerHTML = `<p class="text-xs text-slate-400">Tidak ditemukan riwayat untuk Nomor Polisi <strong>${escapeHtml(nopol.toUpperCase())}</strong>.</p>`;
           return;
         }
-        container.innerHTML = list.map(t => `
+        container.innerHTML = list.map((t, idx) => `
           <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-2">
             <div class="flex flex-wrap justify-between gap-2">
-              <strong class="text-cyan-400">${t.noTransaksi} (${t.tahap}) - ${t.tanggal}</strong>
+              <strong class="text-cyan-400">${escapeHtml(t.noTransaksi)} (${escapeHtml(t.tahap)}) - ${escapeHtml(t.tanggal)}</strong>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-amber-300 font-bold">Odometer: ${Number(t.kilometer).toLocaleString("id-ID")} KM</span>
-                <button onclick='openPrintPreview(${JSON.stringify(t)}, false)' class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
+                <button onclick="openPrintPreview(lastNopolSearchResults[${idx}], false)" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold">
                   👁️ Preview / Cetak
                 </button>
-                <button onclick='sendInvoiceToWhatsApp(${JSON.stringify(t)})' class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">
+                <button onclick="sendInvoiceToWhatsApp(lastNopolSearchResults[${idx}])" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">
                   📲 Kirim WA
                 </button>
               </div>
             </div>
-            <div class="text-slate-300">Pelanggan: ${t.namaPelanggan} | Mobil: ${t.merekTipe} (${t.tahunMobil}) | Mekanik: ${t.namaMekanik}</div>
+            <div class="text-slate-300">Pelanggan: ${escapeHtml(t.namaPelanggan)} | Mobil: ${escapeHtml(t.merekTipe)} (${escapeHtml(t.tahunMobil)}) | Mekanik: ${escapeHtml(t.namaMekanik)}</div>
             <ul class="list-disc pl-5 text-slate-400">
-              ${t.items.map(it => `<li>[${it.tipe}] ${it.namaItem} (${it.qty}x) - ${rp(it.subtotal)}</li>`).join("")}
+              ${(t.items || []).map(it => `<li>[${escapeHtml(it.tipe)}] ${escapeHtml(it.namaItem)} (${Number(it.qty)}x) - ${rp(it.subtotal)}</li>`).join("")}
             </ul>
-            <div class="font-bold text-right text-white">Total: ${rp(t.grandTotal)} (${t.statusPiutang})</div>
+            <div class="font-bold text-right text-white">Total: ${rp(t.grandTotal)} (${escapeHtml(t.statusPiutang)})</div>
           </div>
         `).join("");
       } catch (err) {
@@ -1587,6 +1708,8 @@
     /* ==================== STOK & MEKANIK ACTIONS ==================== */
     document.getElementById("formAddStok").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
       try {
         appState = await callApi({
           action: "addStok",
@@ -1604,6 +1727,8 @@
         alert("Batch stok FIFO berhasil ditambahkan.");
       } catch (err) {
         alert(err.message);
+      } finally {
+        isSubmitting = false;
       }
     });
 
