@@ -1,0 +1,15 @@
+{
+  "name": "KLM Garage - Workshop Management PWA",
+  "short_name": "KLM Garage",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1995/1995470.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
