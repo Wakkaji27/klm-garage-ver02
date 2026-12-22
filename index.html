@@ -28,10 +28,19 @@
     .neon-glow {
       box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
     }
-    /* Pastikan ikon kalender putih kontras di tema gelap */
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
       cursor: pointer;
+    }
+    /* Anti-stretch mutlak untuk semua proporsi logo (persegi, lanskap, potret) */
+    .invoice-logo-img {
+      max-height: 54px !important;
+      max-width: 150px !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block;
+      flex-shrink: 0;
     }
     .a4-sheet-preview {
       width: 210mm;
@@ -96,7 +105,7 @@
   <header class="cyber-header sticky top-0 z-40 px-4 md:px-8 py-4">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-cyber font-extrabold text-xl shadow-lg">
+        <div id="headerLogoBadge" class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-cyber font-extrabold text-xl shadow-lg overflow-hidden">
           KLM
         </div>
         <div>
@@ -105,18 +114,21 @@
               KLM <span class="text-cyan-400">GARAGE</span>
             </h1>
             <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              PRO ERP v3.6
+              PRO ERP v3.9
             </span>
           </div>
           <p class="text-xs text-slate-400">Next-Gen Auto Service, FIFO Sparepart &amp; Digital Billing</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
-        <div class="text-right hidden sm:block">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="text-right hidden sm:block mr-1">
           <div id="userBadgeName" class="text-sm font-bold text-cyan-300">-</div>
           <div id="userBadgeRole" class="text-[11px] text-slate-400">-</div>
         </div>
+        <button onclick="openLogoModal()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-semibold text-cyan-300">
+          🖼️ Upload Logo Cetak
+        </button>
         <button onclick="refreshAllData()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-400">
           ↻ Sync
         </button>
@@ -261,9 +273,14 @@
             <h2 class="text-lg font-bold text-cyan-400" id="formPosTitle">Buat Estimasi / SPK Baru</h2>
             <p class="text-xs text-slate-400">Lengkapi data wajib pelanggan &amp; kendaraan sebelum menyimpan atau mencetak invoice.</p>
           </div>
-          <button onclick="resetPosForm()" class="px-3 py-1.5 rounded bg-slate-800 text-xs text-slate-300 hover:bg-slate-700">
-            + Reset Form
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openLogoModal()" class="px-3 py-1.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-xs text-cyan-300 hover:bg-cyan-500/25 font-semibold">
+              🖼️ Atur Logo Header
+            </button>
+            <button type="button" onclick="resetPosForm()" class="px-3 py-1.5 rounded bg-slate-800 text-xs text-slate-300 hover:bg-slate-700">
+              + Reset Form
+            </button>
+          </div>
         </div>
 
         <input type="hidden" id="existingSpkNo" value="" />
@@ -395,21 +412,44 @@
               </div>
             </div>
 
-            <!-- INPUT KALENDER TANGGAL JATUH TEMPO (MUNCUL & WAJIB DIISI SAAT ADA PIUTANG) -->
-            <div id="dueDateFieldWrapper" class="hidden p-3 rounded-lg bg-amber-950/35 border border-amber-500/60 space-y-1.5">
+            <!-- DATE PICKER KALENDER INTERAKTIF JATUH TEMPO (MUNCUL & WAJIB DIPILIH SAAT ADA PIUTANG) -->
+            <div id="dueDateFieldWrapper" class="hidden relative p-3 rounded-lg bg-amber-950/35 border border-amber-500/60 space-y-2">
               <div class="flex items-center justify-between">
-                <label for="posJatuhTempo" class="text-amber-300 font-bold flex items-center gap-1.5">
-                  📅 Tanggal Jatuh Tempo Piutang <span class="text-rose-400">* (Wajib Diisi)</span>
+                <label class="text-amber-300 font-bold flex items-center gap-1.5">
+                  📅 Tanggal Jatuh Tempo Piutang <span class="text-rose-400">* (Wajib Dipilih)</span>
                 </label>
-                <button type="button" onclick="openDueDateCalendar()" class="text-[11px] text-cyan-300 underline hover:text-cyan-200">
-                  Buka Kalender
-                </button>
+                <span class="text-[11px] text-amber-200/80">Piutang: <strong id="lblPiutangInline">Rp 0</strong></span>
               </div>
-              <input type="date" id="posJatuhTempo" onclick="openDueDateCalendar()"
-                class="w-full p-2.5 rounded-lg bg-slate-950 border border-amber-400 text-white font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400" />
-              <p class="text-[11px] text-amber-200/80">
-                Terdeteksi sisa piutang sebesar <strong id="lblPiutangInline">Rp 0</strong>. Pilih tanggal jatuh tempo pada kalender di atas sebelum menyimpan.
-              </p>
+
+              <input type="hidden" id="posJatuhTempo" value="" />
+
+              <button type="button" id="btnOpenDatePicker" onclick="toggleCustomDatePicker()"
+                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-950 border border-amber-400 hover:border-cyan-400 text-left transition">
+                <span id="lblJatuhTempoDisplay" class="text-slate-400 font-semibold">-- Klik untuk Memilih Tanggal di Kalender --</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[11px]">🗓️ Pilih Tanggal</span>
+              </button>
+
+              <!-- POPUP KALENDER DATE PICKER -->
+              <div id="customDatePickerPopup" class="hidden mt-2 p-3.5 rounded-xl bg-slate-950 border border-cyan-500/50 shadow-2xl space-y-3 z-30">
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" onclick="changePickerMonth(-1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold">◀</button>
+                  <div id="dpMonthYearLabel" class="text-xs font-bold text-white uppercase tracking-wide">-</div>
+                  <button type="button" onclick="changePickerMonth(1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold">▶</button>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                  <button type="button" onclick="selectQuickDueDays(7)" class="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700">+7 Hari</button>
+                  <button type="button" onclick="selectQuickDueDays(14)" class="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700">+14 Hari</button>
+                  <button type="button" onclick="selectQuickDueDays(30)" class="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700">+30 Hari</button>
+                  <button type="button" onclick="closeCustomDatePicker()" class="ml-auto px-2 py-1 rounded bg-slate-800 text-slate-400 hover:text-white">Tutup</button>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+                  <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                </div>
+
+                <div id="dpDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -699,6 +739,41 @@
 
   </main>
 
+  <!-- MODAL UPLOAD LOGO BENGKEL (ANTI-STRETCH VERTIKAL & HORIZONTAL) -->
+  <div id="logoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="glass-card max-w-md w-full p-6 rounded-2xl border border-cyan-500/40 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-cyan-400">🖼️ Upload Logo Header Cetak Invoice</h3>
+        <button type="button" onclick="closeLogoModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300">
+        Pilih file gambar logo bengkel <strong>KLM Garage</strong> (PNG transparan, JPG, WebP, atau SVG). Sistem mempertahankan rasio aspek asli 100% agar tidak stretch baik vertikal maupun horizontal.
+      </p>
+
+      <!-- PRATINJAU HEADER CETAK DENGAN LOGO -->
+      <div class="p-4 rounded-xl bg-white border border-slate-300 flex items-center justify-center min-h-[96px]">
+        <div id="logoModalPreviewBox" class="flex items-center gap-3 text-slate-900">
+          <span class="text-xs text-slate-500 italic">Belum ada logo diunggah (menggunakan teks header default)</span>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="handleLogoFileUpload(event)"
+          class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-cyan-500 file:text-slate-950 file:font-bold cursor-pointer" />
+
+        <div class="flex justify-between gap-2 pt-2">
+          <button type="button" onclick="removeCustomLogo()" class="px-3.5 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-semibold">
+            🗑️ Hapus Logo
+          </button>
+          <button type="button" onclick="closeLogoModal()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold">
+            Simpan &amp; Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PRINT PREVIEW A4 PORTRAIT INTERAKTIF -->
   <div id="previewModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95">
     <div class="bg-slate-900 border-b border-cyan-500/30 px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -776,7 +851,8 @@
 
   <script>
     // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (BERAKHIRAN /exec)
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzVNYOMOk-7lghDnlroZegkNRkxUr5reVjJ3RUPHgCg9NLEOknCYZ-35mkr_ibO5P_F/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzdD8lINQPxunk2cl2tCmJyN37CtOlTqdiq8z19JMg/dev";
+    const LOGO_STORAGE_KEY = "klm_garage_custom_logo_v1";
 
     let currentUser = null;
     let appState = { todayStr: "", mekanik: [], batches: [], stokSummary: [], transaksi: [], recap: {} };
@@ -788,6 +864,16 @@
     let userTabManagerAuth = null;
     let cachedUsersList = [];
 
+    // State Kalender Date Picker Visual
+    let dpViewYear = new Date().getFullYear();
+    let dpViewMonth = new Date().getMonth();
+
+    const BULAN_ID = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         for (let r of regs) r.unregister();
@@ -796,17 +882,217 @@
 
     const rp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    function openDueDateCalendar() {
-      const el = document.getElementById("posJatuhTempo");
-      if (el && typeof el.showPicker === "function") {
-        try {
-          el.showPicker();
-        } catch (e) {
-          el.focus();
-        }
-      } else if (el) {
-        el.focus();
+    /* ==================== MANAJEMEN UPLOAD LOGO & ANTI-STRETCH ==================== */
+    function getSavedLogoDataUrl() {
+      try {
+        return localStorage.getItem(LOGO_STORAGE_KEY) || "";
+      } catch (e) {
+        return "";
       }
+    }
+
+    function applyLogoToUi() {
+      const logoUrl = getSavedLogoDataUrl();
+      const headerBadge = document.getElementById("headerLogoBadge");
+      const previewBox = document.getElementById("logoModalPreviewBox");
+
+      if (logoUrl) {
+        headerBadge.className = "h-11 px-1.5 rounded-xl bg-white border border-cyan-400/50 flex items-center justify-center shadow-lg";
+        headerBadge.innerHTML = `<img src="${logoUrl}" alt="Logo KLM Garage" style="max-height: 36px; max-width: 96px; width: auto; height: auto; object-fit: contain; display: block;" />`;
+
+        if (previewBox) {
+          previewBox.innerHTML = `
+            <img src="${logoUrl}" alt="Preview Logo" class="invoice-logo-img" />
+            <div class="text-left border-l border-slate-300 pl-3">
+              <div class="font-bold text-sm text-slate-900">KLM GARAGE</div>
+              <div class="text-[10px] text-slate-500">Proporsi asli terjaga (tidak stretch)</div>
+            </div>
+          `;
+        }
+      } else {
+        headerBadge.className = "w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-cyber font-extrabold text-xl shadow-lg";
+        headerBadge.textContent = "KLM";
+
+        if (previewBox) {
+          previewBox.innerHTML = `<span class="text-xs text-slate-500 italic">Belum ada logo diunggah (menggunakan teks header default)</span>`;
+        }
+      }
+    }
+
+    function openLogoModal() {
+      applyLogoToUi();
+      const modal = document.getElementById("logoModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLogoModal() {
+      const modal = document.getElementById("logoModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleLogoFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Hitung dimensi proporsional berdasarkan rasio aspek asli (anti-stretch vertikal maupun horizontal)
+          const maxDim = 420;
+          let targetW = img.naturalWidth || img.width;
+          let targetH = img.naturalHeight || img.height;
+          if (targetW > maxDim || targetH > maxDim) {
+            if (targetW >= targetH) {
+              targetH = Math.round((targetH * maxDim) / targetW);
+              targetW = maxDim;
+            } else {
+              targetW = Math.round((targetW * maxDim) / targetH);
+              targetH = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          const optimizedDataUrl = canvas.toDataURL("image/png");
+
+          try {
+            localStorage.setItem(LOGO_STORAGE_KEY, optimizedDataUrl);
+            applyLogoToUi();
+            if (activePreviewInvoice) renderPreviewPaper();
+            alert("Logo bengkel berhasil disimpan dengan proporsi asli!");
+          } catch (storageErr) {
+            alert("Gagal menyimpan logo (ukuran file terlalu besar untuk penyimpanan browser).");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCustomLogo() {
+      localStorage.removeItem(LOGO_STORAGE_KEY);
+      document.getElementById("logoFileInput").value = "";
+      applyLogoToUi();
+      if (activePreviewInvoice) renderPreviewPaper();
+      alert("Logo kustom dihapus. Header cetak kembali ke teks default.");
+    }
+
+    applyLogoToUi();
+
+    /* ==================== KOMPONEN DATE PICKER KALENDER INTERAKTIF ==================== */
+    function formatIndonesianDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "";
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${HARI_ID[dt.getDay()]}, ${d} ${BULAN_ID[m - 1]} ${y}`;
+    }
+
+    function setDueDateValue(isoDate) {
+      const hiddenEl = document.getElementById("posJatuhTempo");
+      const displayEl = document.getElementById("lblJatuhTempoDisplay");
+      hiddenEl.value = isoDate || "";
+      if (isoDate) {
+        displayEl.textContent = `${formatIndonesianDate(isoDate)} (${isoDate})`;
+        displayEl.classList.remove("text-slate-400");
+        displayEl.classList.add("text-amber-300");
+      } else {
+        displayEl.textContent = "-- Klik untuk Memilih Tanggal di Kalender --";
+        displayEl.classList.remove("text-amber-300");
+        displayEl.classList.add("text-slate-400");
+      }
+      renderCustomDatePicker();
+    }
+
+    function toggleCustomDatePicker() {
+      const popup = document.getElementById("customDatePickerPopup");
+      if (popup.classList.contains("hidden")) {
+        openCustomDatePicker();
+      } else {
+        closeCustomDatePicker();
+      }
+    }
+
+    function openCustomDatePicker() {
+      const currentVal = document.getElementById("posJatuhTempo").value;
+      const baseStr = currentVal || appState.todayStr;
+      if (baseStr && /^\d{4}-\d{2}-\d{2}$/.test(baseStr)) {
+        const [y, m] = baseStr.split("-").map(Number);
+        dpViewYear = y;
+        dpViewMonth = m - 1;
+      }
+      renderCustomDatePicker();
+      document.getElementById("customDatePickerPopup").classList.remove("hidden");
+    }
+
+    function closeCustomDatePicker() {
+      document.getElementById("customDatePickerPopup").classList.add("hidden");
+    }
+
+    function changePickerMonth(delta) {
+      dpViewMonth += delta;
+      if (dpViewMonth < 0) {
+        dpViewMonth = 11;
+        dpViewYear -= 1;
+      } else if (dpViewMonth > 11) {
+        dpViewMonth = 0;
+        dpViewYear += 1;
+      }
+      renderCustomDatePicker();
+    }
+
+    function selectQuickDueDays(days) {
+      const baseStr = appState.todayStr || new Date().toISOString().slice(0, 10);
+      const [y, m, d] = baseStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      setDueDateValue(iso);
+      closeCustomDatePicker();
+    }
+
+    function renderCustomDatePicker() {
+      const label = document.getElementById("dpMonthYearLabel");
+      const grid = document.getElementById("dpDaysGrid");
+      if (!label || !grid) return;
+
+      label.textContent = `${BULAN_ID[dpViewMonth]} ${dpViewYear}`;
+      const firstDayOfWeek = new Date(dpViewYear, dpViewMonth, 1).getDay();
+      const daysInMonth = new Date(dpViewYear, dpViewMonth + 1, 0).getDate();
+      const minDateStr = appState.todayStr || "";
+      const selectedStr = document.getElementById("posJatuhTempo").value;
+
+      let cellsHtml = "";
+      for (let empty = 0; empty < firstDayOfWeek; empty++) {
+        cellsHtml += `<div></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${dpViewYear}-${String(dpViewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const isDisabled = minDateStr && iso < minDateStr;
+        const isSelected = iso === selectedStr;
+        const isToday = iso === minDateStr;
+
+        if (isDisabled) {
+          cellsHtml += `<div class="py-1.5 rounded text-slate-600 cursor-not-allowed">${day}</div>`;
+        } else {
+          const cls = isSelected
+            ? "bg-amber-400 text-slate-950 font-extrabold shadow"
+            : isToday
+              ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold hover:bg-amber-400 hover:text-slate-950"
+              : "bg-slate-900 text-slate-200 hover:bg-amber-400 hover:text-slate-950";
+          cellsHtml += `<button type="button" onclick="pickCalendarDate('${iso}')" class="py-1.5 rounded transition ${cls}">${day}</button>`;
+        }
+      }
+      grid.innerHTML = cellsHtml;
+    }
+
+    function pickCalendarDate(isoDate) {
+      setDueDateValue(isoDate);
+      closeCustomDatePicker();
     }
 
     function escapeHtml(str) {
@@ -995,19 +1281,30 @@
       }
     }
 
-    /* ==================== PRINT PREVIEW & GENERATOR HTML A4 ==================== */
+    /* ==================== PRINT PREVIEW & GENERATOR HTML A4 (DENGAN LOGO ANTI-STRETCH) ==================== */
     function buildInvoiceA4Html(inv, twoPages) {
       const docTitle = inv.tahap === "ESTIMASI/SPK" ? "ESTIMASI / SPK" : "INVOICE SERVIS";
       const kembalian = Number(inv.kembalian || Math.max(0, ((Number(inv.nominalTunai) || 0) + (Number(inv.nominalNonTunai) || 0)) - (Number(inv.grandTotal) || 0)));
       const sisaPiutang = Number(inv.sisaPiutang || 0);
+      const logoUrl = inv.logoDataUrl || getSavedLogoDataUrl();
+
+      const headerBrandBlock = logoUrl
+        ? `<div style="display:flex; align-items:center; gap:12px;">
+             <img src="${logoUrl}" alt="Logo KLM Garage" style="max-height:54px; max-width:150px; width:auto; height:auto; object-fit:contain; display:block;" />
+             <div>
+               <h1 style="margin:0; font-size:22px; letter-spacing:1px; color:#0f172a;">KLM GARAGE</h1>
+               <p style="margin:3px 0 0 0; font-size:11px; color:#475569;">Auto Repair, Maintenance &amp; Sparepart Specialist</p>
+             </div>
+           </div>`
+        : `<div>
+             <h1 style="margin:0; font-size:24px; letter-spacing:1px; color:#0f172a;">KLM GARAGE</h1>
+             <p style="margin:3px 0 0 0; font-size:11px; color:#475569;">Auto Repair, Maintenance &amp; Sparepart Specialist</p>
+           </div>`;
 
       const renderSheet = (copyLabel) => `
         <div style="padding: 15mm; font-family: Arial, Helvetica, sans-serif; color: #0f172a; page-break-after: ${twoPages ? 'always' : 'auto'};">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;">
-            <div>
-              <h1 style="margin:0; font-size:24px; letter-spacing:1px; color:#0f172a;">KLM GARAGE</h1>
-              <p style="margin:3px 0 0 0; font-size:11px; color:#475569;">Auto Repair, Maintenance &amp; Sparepart Specialist</p>
-            </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;">
+            ${headerBrandBlock}
             <div style="text-align:right; font-size:11px;">
               <strong style="font-size:16px; color:#0284c7;">${escapeHtml(docTitle)}</strong><br/>
               <strong>${escapeHtml(inv.noTransaksi)}</strong><br/>
@@ -1181,6 +1478,7 @@
         metodeBayar: document.getElementById("metodeBayar").value,
         items: cartItems,
         kasir: currentUser?.username || "Admin",
+        logoDataUrl: getSavedLogoDataUrl(),
         tanggalJatuhTempo: totals.sisaPiutang > 0 ? tanggalJatuhTempo : "",
         statusPiutang: tahap === "ESTIMASI/SPK"
           ? "Estimasi / SPK"
@@ -1344,9 +1642,7 @@
           document.getElementById("filterDateStart").value = appState.todayStr.slice(0, 7) + "-01";
           document.getElementById("filterDateEnd").value = appState.todayStr;
         }
-        if (appState.todayStr) {
-          document.getElementById("posJatuhTempo").min = appState.todayStr;
-        }
+        renderCustomDatePicker();
         renderAll();
       } catch (err) {
         alert("Gagal sinkronisasi: " + err.message);
@@ -1805,19 +2101,16 @@
       document.getElementById("lblKembalian").textContent = rp(t.kembalian);
       document.getElementById("lblSisaPiutang").textContent = rp(t.sisaPiutang);
 
-      // Tampilkan input kalender Tanggal Jatuh Tempo HANYA saat tahap INVOICE & sisaPiutang > 0
       const dueWrap = document.getElementById("dueDateFieldWrapper");
-      const dueInput = document.getElementById("posJatuhTempo");
       const piutangInline = document.getElementById("lblPiutangInline");
 
       if (tahap === "INVOICE" && t.sisaPiutang > 0) {
         dueWrap.classList.remove("hidden");
-        dueInput.required = true;
         if (piutangInline) piutangInline.textContent = rp(t.sisaPiutang);
       } else {
         dueWrap.classList.add("hidden");
-        dueInput.required = false;
-        dueInput.value = "";
+        closeCustomDatePicker();
+        setDueDateValue("");
       }
     }
 
@@ -1841,7 +2134,7 @@
       document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
-      document.getElementById("posJatuhTempo").value = "";
+      setDueDateValue("");
       handlePaymentMethodChange();
       cartItems = (spk.items || []).map(it => ({ ...it }));
       renderCart();
@@ -1857,7 +2150,8 @@
       document.getElementById("metodeBayar").value = "Tunai";
       document.getElementById("nominalTunai").value = 0;
       document.getElementById("nominalNonTunai").value = 0;
-      document.getElementById("posJatuhTempo").value = "";
+      setDueDateValue("");
+      closeCustomDatePicker();
       handlePaymentMethodChange();
       cartItems = [];
       renderCart();
@@ -1891,11 +2185,12 @@
 
       const totals = getComputedTotals();
       if (tahap === "INVOICE" && totals.sisaPiutang > 0 && !tanggalJatuhTempo) {
-        alert("Transaksi memiliki sisa piutang! Silakan pilih Tanggal Jatuh Tempo melalui kalender terlebih dahulu.");
-        openDueDateCalendar();
+        alert("Transaksi memiliki sisa piutang! Silakan pilih Tanggal Jatuh Tempo pada Date Picker kalender terlebih dahulu.");
+        openCustomDatePicker();
         return;
       }
 
+      const logoDataUrl = getSavedLogoDataUrl();
       const payloadData = {
         existingNoTransaksi: document.getElementById("existingSpkNo").value,
         tahap,
@@ -1908,11 +2203,12 @@
         namaMekanik,
         metodeBayar: document.getElementById("metodeBayar").value,
         tanggalJatuhTempo: totals.sisaPiutang > 0 ? tanggalJatuhTempo : "",
+        logoDataUrl,
         items: cartItems,
         ...totals
       };
 
-      // Mode CETAK SAJA (2 Lembar, tanpa simpan DB): tetap memerlukan otorisasi PIN Manager
+      // Mode CETAK SAJA (2 Lembar, tanpa simpan DB): wajib otorisasi PIN Manager
       if (mode === "PRINT_ONLY") {
         requestManagerApproval("Otorisasi Cetak Saja (2 Lembar, tanpa menyimpan transaksi ke database):", async (auth) => {
           setSubmitButtonsDisabled(true);
